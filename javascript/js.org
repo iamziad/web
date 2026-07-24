@@ -1,0 +1,302 @@
+#+TITLE: JavaScript Notes
+#+AUTHOR: Ziad Ahmed
+#+DATE: Jul 12 2026
+#+STARTUP: content
+
+# ESlint
+# JSdoc
+
+* Switch Case
+
+- تقدر تقارن اي نوع بيانات, مفيش قيود علي نوع البيانات.
+- الـswitch بيقارن بـ *strict equality* =====.
+- الـcase بيتعملها eval في الـruntime, فا ممكن تستخدم *expressions* داخل الـcase.
+  - الـtrick دي برضو ممكن تستخدم في استبدال الـif بـswitch.
+
+#+begin_src javascript
+let score = 50;
+
+switch(true) {
+case(score >= 50):
+  console.log("very good");
+  break;
+case(score >= 30):
+  console.log("good");
+  break;
+default:
+  console.log("poor");
+}
+#+end_src
+
+* Strict Mode
+** Usage
+
+- لو كتبت "use strict" في اول الملف, ده مش هيأثر علي الـblocks والـfunctions, لازم تكتبه بشكل صريح داخل الـfunction.
+- مينفعش تستخدم الـstrict mode داخل function فيها default, rest or destructured paramenters.
+
+  #+begin_src js
+function func() {
+  "use strict";
+
+  return 48;
+}
+
+function func2(x = 5) {
+  "use strict"; // error
+
+  return x;
+}
+  #+end_src
+
+** Silent errors
+
+- الـstrict mode بيمنع الممارسات السيئة في الكود, وبيخلي الـsilent errors لـruntime errors.
+
+#+begin_src js :results output
+let hasDriverLicense = false;
+let passedTest = true;
+
+if (passedTest) hasDriversLicense = true; // typo error
+if (hasDriverLicense) console.log("yes");
+else console.log("no");
+#+end_src
+
+#+RESULTS:
+: no
+
+
+#+begin_src js :results output
+"use strict";
+
+let hasDriverLicense = false;
+let passedTest = true;
+
+if (passedTest) hasDriversLicense = true; // typo error
+if (hasDriverLicense) console.log("yes");
+else console.log("no");
+#+end_src
+
+#+RESULTS:
+#+begin_src js
+if (passedTest) hasDriversLicense = true; // typo error
+                                  ^
+ReferenceError: hasDriversLicense is not defined
+#+end_src
+
+** Reserved future keywords
+
+- الـstrict mode بيمنع استخدام اي future keyword, زي interface, package, private, public,...
+- الـfuture keywords هي keywords محجوزة لـfeatures ممكن تنزل مستقبليا في اللغة
+
+#+begin_src js :results output
+"use strict";
+
+const interface = 10;
+const private = 5;
+
+console.log(interface); // error
+console.log(private);  // error
+#+end_src
+
+#+RESULTS:
+#+begin_src js
+const interface = 10;
+      ^^^^^^^
+SyntaxError: Unexpected strict mode reserved word
+#+end_src
+
+** Binding errors
+
+- الـ *this* مينفعش تستخدمها خارج نطاق الـobject, ولكن لو عملت كدا مش هيدي error, هو بس هيرجع *undfined*
+
+#+begin_src js :results output
+const user = {
+  name: "ziad",
+  printName() { console.log(this.name); }
+}
+
+const print = user.printName;
+print() // undefined
+#+end_src
+
+#+RESULTS:
+: undefined
+
+
+- لكن لو استخدمنا الـstrict mode, هيدينا runtime error صريح
+
+#+begin_src js :results output
+"use strict";
+
+const user = {
+  name: "ziad",
+  printName() { console.log(this.name); }
+}
+
+const print = user.printName;
+print() // error
+#+end_src
+
+#+RESULTS:
+#+begin_src js
+printName() { console.log(this.name); }
+                                 ^
+TypeError: Cannot read properties of undefined (reading 'name')
+#+end_src
+** Caveats
+
+- الـ strict mode مش محبب استخدامه في legacy code عشان هو اصلا بيمنع الممارسات السيئة في النسخ القديمة من javascript.
+- الـClasses و الـES modules في النسخ الحديثة من javascript, بتشتغل بـstrict mode بشكل افتراضي.
+
+* Functions
+** Declaration vs Expression
+
+- الـfunction declaration (name & body) بيترفع في اول الملف, وتقدر تنادي الـfunction قبل الـdeclaration بتاعها.
+
+#+begin_src js :results output
+sayHi();
+
+function sayHi() {
+  console.log("hi");
+}
+#+end_src
+
+#+RESULTS:
+: hi
+
+-------
+
+- لكن الـfunction expression بـlet او const, هينطبق عليها مفهوم الـtemporal dead zone.
+- وحتي لو استخدمت var, برضو هيطلع error لان الاسم بس هو اللي هيتعمله hoisting مش الـbody.
+
+#+begin_src js :results output
+sayHi(); // error
+
+const sayHi = function() {
+  console.log("hi");
+}
+#+end_src
+
+#+RESULTS:
+#+begin_src js
+sayHi();
+^
+ReferenceError: Cannot access 'sayHi' before initialization
+#+end_src
+** Function is a Value
+
+- بغض النظر عن الطريقة اللي هتعرف بيها الـfunction, فا في كل الحالات الـfunction عبارة عن value.
+
+#+begin_src js :results output
+function sayHi() {
+  console.log("Hello");
+}
+
+console.log(sayHi); // function code
+
+const hello = sayHi; // Copy
+hello();
+
+function callAnother(func) { // Pass as a parameter
+  func();
+}
+
+callAnother(sayHi); // Hello
+#+end_src
+
+#+RESULTS:
+: [Function: sayHi]
+: Hello
+: Hello
+** Arrow Function
+
+- الـarrow function هي عبارة عن function expression ولكن مع اضافات طفيفة.
+
+*** Shorter Syntax than normal function expression
+
+#+begin_src js :results output
+const add1 = (a, b) => {
+  return a + b
+}
+
+const add2 = (a, b) => a + b
+
+const add3 = a => a + 1;
+
+let age = 18;
+let welcome = (age >= 18) ?
+    () => console.log("welcome grown man!") :
+    () => console.log("come after u reach 18");
+
+welcome();
+#+end_src
+
+#+RESULTS:
+: welcome grown man!
+
+* Nullish coalescing ??
+
+
+- الـNullish coalescing ميزة *حديثة* وبعض الـbrowsers القديمة ممكن تحتاج *polyfil* عشان تفهمها.
+
+
+- الـNullish coalescing بيوفر عليك الـcheck ده.
+
+#+begin_src js :results output
+let a = null;
+let b = 5;
+let c;
+
+if (a == undefined) c = b;
+else c = a;
+
+console.log("c:", c); // 5
+#+end_src
+
+#+RESULTS:
+: c: 5
+
+
+- وبيحوله لسطر واحد بسيط
+
+#+begin_src js :results output
+let a = 2;
+let b = 5;
+
+let c = a ?? b;
+
+console.log("c:", c); // 2
+
+///////////////////////////////////////
+
+let x;
+let y = 5;
+
+let z = x ?? y;
+
+console.log("z:", z); // 5
+#+end_src
+
+#+RESULTS:
+: c: 2
+: z: 5
+* Labels
+
+- الـLabels ملهاش اي استخدامات مفيدة اوي.
+- اكثر استخدام شائع ليها هو التحكم في outer loop من خلال inner loop.
+
+#+begin_src js :results output
+outer: for (let i = 0; i < 5; i++) {
+  inner: for (let j = 0; j < 5; j++) {
+    if (j == 2) break outer;
+  }
+}
+#+end_src
+
+#+begin_src js :results output
+outer: for (let i = 0; i < 5; i++) {
+  inner: for (let j = 0; j < 5; j++) {
+    if (j == 2) continue outer;
+  }
+}
+#+end_src
