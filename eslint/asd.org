@@ -1,0 +1,18 @@
+
+- Nodejs: https://www.udemy.com/course/nodejs-the-complete-guide/
+- A deep dive in Nodejs: https://www.udemy.com/course/understanding-nodejs-core-concepts
+- Database: https://www.udemy.com/course/sql-the-complete-developers-guide-mysql-postgresql
+- Docker and Kubernates: https://www.youtube.com/watch?v=PrusdhS2lmo&t=5700s
+- Linux: https://www.youtube.com/playlist?list=PLsWFuR2EEv1uIV2vzqAhSa8gI6IG9dMpc
+- DSA: https://www.youtube.com/playlist?list=PL9gnSGHSqcnr_DxHsP7AW9ftq0AtAyYqJ (iam at the episode "Binary Search Interview Questions - Google, Facebook, Amazon")
+- Javascript: https://www.udemy.com/course/the-complete-javascript-course/?couponCode=KEEPLEARNING (i was having an experince with javascript before, but i forgot a lot of things, so i will take this course as a refresher not first time and i may skip a lot of episodes)
+- Operating systems three easy pieces: https://pages.cs.wisc.edu/~remzi/OSTEP/ (i am at Virtualization: 21 Swapping: Mechanisms)
+
+
+انا شغال علي نفسي عشان ابقي backend engineer شاطر واحصل علي وظيفة, دي المصارد اللي انا جمعتها واللي انا بالفعل بادئ في بعض منهم, انا مشتت جدا ومعنديش اي خطة واضحة, انا حاليا بذاكر كتاب ostep وشوية DSA وشوية linux بلا هدف وبضيع وقت كبير جدا من يومي في اللعب والكسل.
+
+انا عاوزك تعملي خطة شاملة وممتازة بنائا علي المصادر دي, بحيث اني اوصل لهدفي في اقل من 6-8 شهور لو امكن, انا فاضي ومعنديش مشكلة اني اذاكر اكتر من 8-10 ساعات في اليوم.
+
+عاوزك برضو تفحص المصادر دي كويس عشان الخطة اللي هتعملها تكون كويسة وبرضو رشحلي مصدر كويس لتعلم الـnetworking, وبرضو لو شايف ان في كورسات تانية ناقصة ياريت ترشحها
+
+انا مستوايا في البرمجة كويس وبعرف c و java يعني ان شاء الله اكون شخص منجز بس الخطة تكون كويسة
