@@ -5,8 +5,10 @@
 
 # ESlint
 # JSdoc
+# ArrayBuffer
 
-* Switch Case
+* Basics
+** Switch Case
 
 - تقدر تقارن اي نوع بيانات, مفيش قيود علي نوع البيانات.
 - الـswitch بيقارن بـ *strict equality* =====.
@@ -28,8 +30,8 @@ default:
 }
 #+end_src
 
-* Strict Mode
-** Usage
+** Strict Mode
+*** Usage
 
 - لو كتبت "use strict" في اول الملف, ده مش هيأثر علي الـblocks والـfunctions, لازم تكتبه بشكل صريح داخل الـfunction.
 - مينفعش تستخدم الـstrict mode داخل function فيها default, rest or destructured paramenters.
@@ -48,7 +50,7 @@ function func2(x = 5) {
 }
   #+end_src
 
-** Silent errors
+*** Silent errors
 
 - الـstrict mode بيمنع الممارسات السيئة في الكود, وبيخلي الـsilent errors لـruntime errors.
 
@@ -83,7 +85,7 @@ if (passedTest) hasDriversLicense = true; // typo error
 ReferenceError: hasDriversLicense is not defined
 #+end_src
 
-** Reserved future keywords
+*** Reserved future keywords
 
 - الـstrict mode بيمنع استخدام اي future keyword, زي interface, package, private, public,...
 - الـfuture keywords هي keywords محجوزة لـfeatures ممكن تنزل مستقبليا في اللغة
@@ -105,7 +107,7 @@ const interface = 10;
 SyntaxError: Unexpected strict mode reserved word
 #+end_src
 
-** Binding errors
+*** Binding errors
 
 - الـ *this* مينفعش تستخدمها خارج نطاق الـobject, ولكن لو عملت كدا مش هيدي error, هو بس هيرجع *undfined*
 
@@ -143,13 +145,13 @@ printName() { console.log(this.name); }
                                  ^
 TypeError: Cannot read properties of undefined (reading 'name')
 #+end_src
-** Caveats
+*** Caveats
 
 - الـ strict mode مش محبب استخدامه في legacy code عشان هو اصلا بيمنع الممارسات السيئة في النسخ القديمة من javascript.
 - الـClasses و الـES modules في النسخ الحديثة من javascript, بتشتغل بـstrict mode بشكل افتراضي.
 
-* Functions
-** Declaration vs Expression
+** Functions
+*** Declaration vs Expression
 
 - الـfunction declaration (name & body) بيترفع في اول الملف, وتقدر تنادي الـfunction قبل الـdeclaration بتاعها.
 
@@ -183,7 +185,7 @@ sayHi();
 ^
 ReferenceError: Cannot access 'sayHi' before initialization
 #+end_src
-** Function is a Value
+*** Function is a Value
 
 - بغض النظر عن الطريقة اللي هتعرف بيها الـfunction, فا في كل الحالات الـfunction عبارة عن value.
 
@@ -208,11 +210,11 @@ callAnother(sayHi); // Hello
 : [Function: sayHi]
 : Hello
 : Hello
-** Arrow Function
+*** Arrow Function
 
 - الـarrow function هي عبارة عن function expression ولكن مع اضافات طفيفة.
 
-*** Shorter Syntax than normal function expression
+**** Shorter Syntax than normal function expression
 
 #+begin_src js :results output
 const add1 = (a, b) => {
@@ -234,7 +236,7 @@ welcome();
 #+RESULTS:
 : welcome grown man!
 
-* Nullish coalescing ??
+** Nullish coalescing ??
 
 
 - الـNullish coalescing ميزة *حديثة* وبعض الـbrowsers القديمة ممكن تحتاج *polyfil* عشان تفهمها.
@@ -280,7 +282,7 @@ console.log("z:", z); // 5
 #+RESULTS:
 : c: 2
 : z: 5
-* Labels
+** Labels
 
 - الـLabels ملهاش اي استخدامات مفيدة اوي.
 - اكثر استخدام شائع ليها هو التحكم في outer loop من خلال inner loop.
@@ -300,3 +302,473 @@ outer: for (let i = 0; i < 5; i++) {
   }
 }
 #+end_src
+** Transpilers and Polyfills
+*** Transpilers
+
+- الـtranspiler هو اداة بتحول الكود الحديث اللي مكتوب بـfeatures حديثة مش موجودة غير في الـengines الحديثة فقط, الي كود مقابل ليه مكتوب بـsyntax اقدم عشان يشتغل علي الـengines القديمة ويدينا نفس النتيجة.
+
+- وبكدا المبرمج يقدر يكتب كود حديث ويجرب الـfeatures الجديدة وفي نفس الوقت الكود هيشتغل علي الـbrowsers القديمة بشكل طبيعي.
+
+- المبرمج بيشغل الـtranspiler علي جهازه, ويعمل development باحدث features متاحة وبعد كدا يعمل deploy للكود المترجم ويبعته للـserver.
+
+
+*مثال:*
+
+- الـNullish coalescing منزلش بشكل رسمي غير في ECMA 2020
+
+  - اي browser حديث شغال بـengine حديث بيطبق ECMA 2020 هيقدر يفهم الكود من غير مشاكل.
+
+#+begin_src js
+// Works on ECMA 2020+
+value = value ?? 42;
+#+end_src
+
+- الـtransipler هيحول الكود اللي فوق للكود ده بحيث انه يشتغل علي اي browser وهيدينا نفس النتيجة.
+
+#+begin_src js
+// Works on any browsers
+value = (value !== undefined && value !== null) ? value : 42
+#+end_src
+
+- اكتر transpiler مستخدم هو *Babel*, ومعظم الـbuild tools بتشغلوا بشكل تلقائي.
+
+*** Polyfills
+
+- الـfeatures الجديدة مش لازم تكون syntax جديد بـoperators او constructs جديدة, ممكن يكون functions جديدة.
+  - وفي الحالية دي الـtranspiler مش هيفيدنا لانه بيعمل ترجمة للـsyntax لكن لو في function او class جديد اتضاف فا هنا احنا محتاجين نعملهم implement.
+
+- الـPolyfills هي scripts بتضيف functions جديدة او بتعدل functions موجودة.
+
+*مثال:* بعض الـbrowsers القديمة مفهاش =Math.trunc=, ممكن نضيف polyfill بيعملها implement في الـbrowsers اللي معندهاش الـfunction دي
+
+- ولان JavaScript لغة Dynamic ممكن نعدل او نضيف built-in functions
+
+#+begin_src js
+if (!Math.trunc) { // if no such function
+  // implement it
+  Math.trunc = function(number) {
+    // Math.ceil and Math.floor exist even in ancient JavaScript engines
+    return number < 0 ? Math.ceil(number) : Math.floor(number);
+  };
+}
+#+end_src
+
+- طبعا مش لازم نكتب الـpolyfills دي بادينا وفي مكتبات كتير بتوفرلنا polyfills جاهزة زي الـ *core.js*.
+
+** Objects
+
+*** What is Object?
+
+- الـObject هو struct بيخزن key-value pairs.
+  - الـkey بيكون *string*.
+  - الـvalue ممكن تكون اي data type.
+
+*** Creation
+
+#+begin_src js
+let user = new Object(); // "object constructor" syntax
+let user = {};  // "object literal" syntax
+#+end_src
+
+*** Normal use cases
+
+- ده الاستخدام الطبيعي للـobject
+
+#+begin_src js
+const user = {
+  name: "ziad",
+  age: 24,
+}
+
+console.log(user.name);
+console.log(user.age);
+#+end_src
+
+- بما ان الـkey عبارة عن string فا ممكن نقرأه بالشكل ده:
+
+#+begin_src js
+const user = {
+  name: "ziad",
+  age: 24,
+}
+
+const key = "name";
+
+console.log(user["name"]); // ziad
+console.log(user[key]); // ziad
+console.log(user["age"]); // 24
+#+end_src
+
+- او حتي ممكن نعمل key مكون من كلمتين زي كدا, بس دي حاجة نادرة الاستخدام.
+
+#+begin_src js
+const user = {
+  name: "ziad",
+  "full name": "ziad ahmed",
+  age: 24,
+}
+
+console.log(user["full name"]); // ziad ahmed
+#+end_src
+
+- ممكن نمسح اي property باستخدام =delete=
+
+#+begin_src js
+const user = {
+  name: "ziad",
+  age: 24,
+}
+
+console.log(user.name); // ziad
+delete user.name;
+console.log(user.name); // undefined
+#+end_src
+
+*** Computed pairs
+**** Computed Key
+
+#+begin_src js
+let fruit = prompt("which fruit to buy?", "apple");
+
+const bag = {
+  [fruit]: 5,
+}
+
+console.log(bag[fruit]); // 5
+console.log(bag.apple); // 5
+
+////////////////////////////////////////////////////
+
+let fruit = prompt("which fruit to buy?", "apple");
+
+const bag = {};
+
+bag[fruit] = 5;
+
+console.log(bag[fruit]); // 5
+console.log(bag.apple); // 5
+
+
+////////////////////////////////////////////////////
+
+let fruit = prompt("which fruit to buy?", "apple");
+
+const bag = {};
+
+bag[fruit + "Red"] = 5;
+
+console.log(bag[fruit]); // 5
+console.log(bag.appleRed); // 5
+#+end_src
+
+**** Computed Value
+
+#+begin_src js
+let name;
+
+const user = {
+  name: name ?? "unknown",
+  age: 24,
+}
+
+console.log(user.name); // unknown
+#+end_src
+
+*** Shorthand and Name Restrictions
+**** Shorthand
+
+- لو اسم الـkey شبه اسم variable او parameter تاني ممكن نعمل كدا
+
+#+begin_src js
+const name = "ziad";
+
+let user = {
+  name, // name: name
+  age: 24,
+}
+
+console.log(user.name);
+#+end_src
+
+**** Name Restrictions
+
+- الـkey معندوش اي name restrictions, وممكن يتسمي اي حاجة حتي لو keyword, لانه اصلا string واي حاجة بتحطها بتتحول لـstring.
+
+#+begin_src js
+let user = {
+  function: 1,
+  return: 2,
+  for: 3,
+  4: 4,
+}
+
+console.log(user.function + user.return + user.for); // 6
+console.log(user[4]) // 4
+console.log(user["4"]) // 4
+#+end_src
+
+*** Searching and Ordering
+**** =in= operator
+
+#+begin_src js
+let user = {
+  name: "ziad",
+  age: 24,
+  isAdmin: true,
+}
+
+const hasName = "name" in user; // same as (return user.name != undefined)
+
+console.log(hasName);
+#+end_src
+
+**** Loop with =in= operator
+
+#+begin_src js
+let user = {
+  name: "ziad",
+  age: 24,
+  isAdmin: true,
+}
+
+for (let key in user) {
+  console.log(`${key}: ${user[key]}`)
+}
+
+// Output
+// name: ziad
+// age: 24
+// isAdmin: true
+#+end_src
+
+**** Ordering
+
+- الـinteger-value keys بتبقي sorted, لكن اي key تاني بيبقي بنفس الـcreation order.
+
+#+begin_src js
+let obj = {
+  "10": "value",
+  "3": "value",
+  2: "value",
+  1: "value"
+}
+
+for (let key in user) {
+  console.log(`${obj}: ${user[key]}`)
+}
+
+// Output
+// 1: value
+// 2: value
+// 3: value
+// 10: value
+#+end_src
+
+*** References and Copying
+
+- الـObject هو *Reference type* بيتخزن كا reference, وبالتالي اي Copy منه بيكون بيبقي copy للـreference مش للـvalues, واي pointer عليه لو غير فيه اي حاجة هتسمع عند باقي الـpointers.
+
+#+begin_src js
+let myUser = {
+  name: "ziad",
+  age: 24,
+  isAdmin: true,
+}
+
+let newUser = myUser;
+
+console.log(myUser === newUser); // true
+#+end_src
+
+**** Shallow Copy
+
+- طالما الـ === operator مش بيعمل copy وبس بياخد reference جديد, فا ممكن احنا نعمل الـcopy بشكل يدوي زي كدا وهناخد copy مستقل مش reference جديد.
+- *ولكن* ممكن واحد من الـkeys يكون شايل reference object, زي array او object تاني, وفي الحالة دي احنا هنبقا خدنا نسخة من الـreference مش من الـvalue وهنرجع لنفس المشكلة.
+
+#+begin_src js
+function shallowCloneUser(user) {
+  let clone = {};
+  for (let key in user)
+    clone[key] = user[key];
+  return clone;
+}
+
+let myUser = {
+  name: "ziad",
+  age: 24,
+  isAdmin: true,
+  hobbies: ["football", "programming", "reading"],
+}
+
+let newUser = shallowCloneUser(myUser);
+
+console.log(newUser === myUser); // false
+console.log(newUser.hobbies === myUser.hobbies); // true (same problem again)
+#+end_src
+
+**** Deep Copy
+
+- هنا بقا عملنا نفس العملية تاني علي الـkeys اللي شايلة reference types, عشان الـCopy يبقي كامل والـobject الجديد يبقي مستقل بشكل حقيقي.
+
+#+begin_src js
+function deepCloneUser(user) {
+  let clone = {};
+
+  // clone primitives
+  for (let key in user) {
+    if (key == "hobbies") continue;
+    clone[key] = user[key];
+  }
+
+  // clone reference objects individually
+  clone.hobbies = [];
+  for (let i = 0; i < user.hobbies.length; i++) {
+    clone.hobbies[i] = user.hobbies[i];
+  }
+  return clone;
+}
+
+let myUser = {
+  name: "ziad",
+  age: 24,
+  isAdmin: true,
+  hobbies: ["football", "programming", "reading"],
+}
+
+let newUser = deepCloneUser(myUser);
+
+console.log(newUser === myUser); // false
+console.log(newUser.hobbies === myUser.hobbies); //false
+#+end_src
+*** Object type and Auto boxing
+
+- الـObject static methods بتشتغل علي اي حاجة الـ =typeof= بتاعها =object=, ماعدا الـ *null* و *undefined* هيرجعوا error.
+
+- حتي الـprimitve types برضو هتشتغل عادي, لان الـobject methods بتعمل wrap لـprimitve ده داخل object من نفس النوع.
+
+- ولو الـObject ده معندوش properties بيتخضع للـfunctionality اللي انت عاوز تطبقها هيرجعلك object فاضي.
+  - مثلا هنا الـ =Object.values= بتشتغل تمام مع الـstring لان الـcharacters في الـString object بتكون *enumerable*, انما الـ Number و الـBoolean مفهومش enumerable properties.
+
+#+begin_src js
+Object.values("ziad") // Array(4) [ "z", "i", "a", "d"]
+Object.values(123) // [] (returned empty arr instead of error)
+Object.values(true) // []
+#+end_src
+
+*** Object Methods
+**** Object.assign - shallow copy multiple objects
+
+- بتعمل shallow copy لاكتر من object.
+
+=Object.assign(dest, ...source) -> dest=
+
+#+begin_src js
+let myUser = {
+  name: "ziad",
+  age: 24,
+  isAdmin: true,
+  hobbies: ["football", "programming", "reading"],
+}
+
+let newUser = {};
+Object.assign(newUser, myUser);
+
+// Or
+
+let newUser = Object.assign({}, myUser);
+
+console.log(newUser === myUser); // false
+console.log(newUser.hobbies === myUser.hobbies); // true
+#+end_src
+
+#+begin_src js
+let arr = [1, 2, 3];
+
+let newArr = Object.assign([], arr); // [1, 2, 3]
+#+end_src
+
+**** structuredClone - deep copy objects with circular reference
+
+- الـ =structuredClone= هو الطريقة الـstandarad لعمل deep clone, وكمان بيهندل الـcircualr reference.
+
+#+begin_src js
+let user = {
+  name: "ziad",
+  age: 24,
+  isAdmin: true,
+}
+
+user.me = user;
+console.log(user.me);
+
+let newUser = structuredClone(user);
+
+console.log(newUser === user); // false
+console.log(newUser.me === newUser); // true
+#+end_src
+
+- الـ =structuredClone= مش بتدعم الـfunction, وهترجع error لو حاولت تعمل clone لـobject عنده function property
+- عشان نحل المشكلة دي, يا اما نكتب كود بادينا, يا اما نستخدم =__.cloneDeep= من مكتبة *lodash*.
+
+#+begin_src js
+// error
+structuredClone({
+  f: function() {}
+});
+#+end_src
+
+#+RESULTS:
+
+** Garbage Collection
+:PROPERTIES:
+:ID:       2664d4ed-476f-4689-86ca-8fa815484c4b
+:END:
+
+- الـgarbage collector هو background thread منفصلة بيشغلها الـJS engine في الخلفية بالتوازي مع الـmain thread, ودوره انه يمسح اي *unreachable object*.
+
+- الـgarbage collection في javascript معتمد علي مفهوم اساس وهو الـ *Reachability*:
+
+  - طول ما في طريق ممتد من الـroot لحد الـobject ده, فهو *Reachable* وعمره ما هيتمسح, سواء عن طريق reference مباشر من الـroot او سلسلة من الـreferences ممتدة من الـRoot.
+
+  -  لو مفيش طريق بادئ من الـroot لحد الـobject ده فهو *Unreachable* وهيتمسح من الـmemory.
+
+#+DOWNLOADED: screenshot @ 2026-08-13 00:52:50
+[[file:images/2026-08-13_00-52-50_screenshot.png]]
+
+
+
+*Roots*:
+
+- في قيم بتبقا *Reachable* بطبيعتها لانها مربوطة بـenvironments بتحافظ علي الـobjects اللي جواها طوال فترة الـlifetime بتاعتها زي:
+
+  - Global variables *(Global Scope / Window)*
+  - local variables/parameters of any allocated function on *stack*
+  - Resources allocated by *JS engine*.
+
+- مثلا الـglobal scope هو يعتبر *Root* لانه بيفضل موجود طوال الـlifetime بتاع الـweb application, فالـJS engine عمره ما يقدر يمسحه ما الـapplication شغال.
+
+*** Examples:
+
+- هنا مع ان الـ =user= اتمسح, الا ان الـobject نفسه لسا موجود في الـmemory لان لسا في reference ممتد من الـ *Root* بيشاور عليه (=admin=)
+
+#+begin_src js
+let user = {
+  name: "ziad",
+}
+
+let admin = user;
+
+user = null        // reference is deleted
+
+console.log(admin) // { name: "ziad" } is still alive in memory through 'admin'
+#+end_src
+
+#+begin_example
+        [ Global Scope ]       <======= ده هو الـ Root الحقيقي
+          /          \
+         /            \
+    (user)           (admin)   <======= References
+        \              /
+         v            v
+        { name: "Ziad" }       <======= ده الـ Object اللي جوه الـ Heap
+#+end_example
