@@ -1,13 +1,13 @@
 #+TITLE: JavaScript Notes
 #+AUTHOR: Ziad Ahmed
 #+DATE: Jul 12 2026
-#+STARTUP: content
+#+STARTUP: overview
 
 # ESlint
 # JSdoc
 # ArrayBuffer
 
-* Basics
+* The JavaSript Language
 ** Switch Case
 
 - تقدر تقارن اي نوع بيانات, مفيش قيود علي نوع البيانات.
@@ -236,8 +236,12 @@ welcome();
 #+RESULTS:
 : welcome grown man!
 
-** Nullish coalescing ??
+**** this
 
+- الـarrow functions معندهاش =this= خاص بيها, هي بتاخد الـ =this= من الـ *Outer scope* بتاعها.
+
+** Modern Syntax
+*** Nullish coalescing ??
 
 - الـNullish coalescing ميزة *حديثة* وبعض الـbrowsers القديمة ممكن تحتاج *polyfil* عشان تفهمها.
 
@@ -282,6 +286,39 @@ console.log("z:", z); // 5
 #+RESULTS:
 : c: 2
 : z: 5
+*** Optional Chaining?.
+
+- لو حاولنا نعمل acess لـpreperty مش موجودة في object, هيجيلنا =undefined=.
+- بس المشكلة لما نحاول نعمل acess لـnested property, ساعتها هيجيلنا error لاننا بنحاول نقرأ property في حاجة =undefined=.
+
+#+begin_src js
+let user = {
+  name: "ziad",
+}
+
+console.log(user.name) // ziad
+console.log(user.address) // undefined
+console.log(user.address.city) // Error
+#+end_src
+
+- بنستخدم الـ =.?= مع الـproperty اللي شاكين في وجودها, وساعتها الـoptional chaining اول ما يلاقي =undefined= مش هيكمل الـchain وهيقف عندها.
+
+#+begin_src js
+let user = {
+  name: "ziad",
+}
+
+console.log(user.address) // undefined
+console.log(user.address?.city) // undefined
+#+end_src
+
+- ممكن برضو تستخدمها مع الـmethods والـbracket notation
+
+#+begin_src js
+user.address?.["city"];
+user.sayHi?.();
+#+end_src
+
 ** Labels
 
 - الـLabels ملهاش اي استخدامات مفيدة اوي.
@@ -354,6 +391,133 @@ if (!Math.trunc) { // if no such function
 #+end_src
 
 - طبعا مش لازم نكتب الـpolyfills دي بادينا وفي مكتبات كتير بتوفرلنا polyfills جاهزة زي الـ *core.js*.
+
+** Garbage Collection
+:PROPERTIES:
+:ID:       2664d4ed-476f-4689-86ca-8fa815484c4b
+:END:
+
+- الـgarbage collector هو background thread منفصلة بيشغلها الـJS engine في الخلفية بالتوازي مع الـmain thread, ودوره انه يمسح اي *unreachable object*.
+
+- الـgarbage collection في javascript معتمد علي مفهوم اساس وهو الـ *Reachability*:
+
+  - طول ما في طريق ممتد من الـroot لحد الـobject ده, فهو *Reachable* وعمره ما هيتمسح, سواء عن طريق reference مباشر من الـroot او سلسلة من الـreferences ممتدة من الـRoot.
+
+  -  لو مفيش طريق بادئ من الـroot لحد الـobject ده فهو *Unreachable* وهيتمسح من الـmemory.
+
+#+DOWNLOADED: screenshot @ 2026-08-13 00:52:50
+[[file:images/2026-08-13_00-52-50_screenshot.png]]
+
+
+
+*Roots*:
+
+- في قيم بتبقا *Reachable* بطبيعتها لانها مربوطة بـenvironments بتحافظ علي الـobjects اللي جواها طوال فترة الـlifetime بتاعتها زي:
+
+  - Global variables *(Global Scope / Window)*
+  - local variables/parameters of any allocated function on *stack*
+  - Resources allocated by *JS engine*.
+
+- مثلا الـglobal scope هو يعتبر *Root* لانه بيفضل موجود طوال الـlifetime بتاع الـweb application, فالـJS engine عمره ما يقدر يمسحه ما الـapplication شغال.
+
+*** Examples:
+:PROPERTIES:
+:ID:       bcb43f86-321a-4693-929b-76d2771c786f
+:END:
+
+- هنا مع ان الـ =user= اتمسح, الا ان الـobject نفسه لسا موجود في الـmemory لان لسا في reference ممتد من الـ *Root* بيشاور عليه (=admin=)
+
+#+begin_src js
+let user = {
+  name: "ziad",
+}
+
+let admin = user;
+
+user = null        // reference is deleted
+
+console.log(admin) // { name: "ziad" } is still alive in memory through 'admin'
+#+end_src
+
+#+begin_example
+        [ Global Scope ]       <======= ده هو الـ Root الحقيقي
+          /          \
+         /            \
+    (user)           (admin)   <======= References
+        \              /
+         v            v
+        { name: "Ziad" }       <======= ده الـ Object اللي جوه الـ Heap
+#+end_example
+
+
+*Interlinked objects*
+
+#+begin_src js
+function marry(man, woman) {
+  woman.husband = man;
+  man.wife = woman;
+
+  return {
+    father: man,
+    mother: woman
+  }
+}
+
+let family = marry({
+  name: "John"
+}, {
+  name: "Ann"
+});
+#+end_src
+#+DOWNLOADED: screenshot @ 2026-08-13 07:33:28
+[[file:images/2026-08-13_07-33-28_screenshot.png]]
+
+
+- الـfather object هيتمسح لان كل الـreferences الممتدة من الـroot لعنده اتمسحت.
+- الـoutgoing reference اللي كان خارج من الـfather للـmother ملوش لازمة ومش هيشفع للـfather انه يفضل في الـmemory, يعني مش بيفرق في الـreachability بالنسبة للـfather.
+- الـincoming references اللي بتشاور علي الـobject هي فقط اللي بتأثر علي الـreachability
+
+#+begin_src js
+delete family.father;
+delete family.mother.husband;
+#+end_src
+
+#+DOWNLOADED: screenshot @ 2026-08-13 07:34:35
+[[file:images/2026-08-13_07-34-35_screenshot.png]]
+
+
+#+DOWNLOADED: screenshot @ 2026-08-13 07:42:03
+[[file:images/2026-08-13_07-42-03_screenshot.png]]
+
+#+DOWNLOADED: screenshot @ 2026-08-13 07:42:21
+[[file:images/2026-08-13_07-42-21_screenshot.png]]
+
+*Unreachable island*
+
+- لو عندنا شبكة غزيرة من الـobjects المترابطة, فا كل دا ممكن يطير في لحظة لو الوصلة بينهم وبين الـroot اتمسحت, اللي هي الـfamily في الحالة دي.
+
+#+begin_src js
+family = null;
+#+end_src
+
+
+#+DOWNLOADED: screenshot @ 2026-08-13 07:43:10
+[[file:images/2026-08-13_07-43-10_screenshot.png]]
+
+*** Some JS engine Optimizations
+
+Generational collection
+
+- الـObjects بتتقسم لـold objects و new objects, الـnew objects غالبا هي اللي بتكون عمرها قصير ومعمولة لغرض سريع وبعد كدا بتموت, فا الاول ان الـgarbage collector يـtrack الـobjects دي اول بأول ويسمحها من الـmemory, عكس الـold objects اللي عاشت فترة طويلة بيتم فحصها بمعدل أقل.
+
+
+Incremental collection
+
+- لو في عدد ضخم من الـobjects محتاج يتمسح من الـmemory فا بدل ما يمسحهم دفعة واحدة, الـgarbage collector هيقسمهم لمجموعات صغيرة, ويمسح كل مجموعة لوحدها, بحيث يبقي عندنا delays كتيرة بس صغيرة افضل ما يكون عندنا delay واحد كبير.
+
+  Idle-time collection
+
+  - الـgarbage collection بيحاول دائما يشتغل في الاوقات اللي بيكون الـCPU فيها فاضي مستني رد من جهة تانية.
 
 ** Objects
 
@@ -709,6 +873,7 @@ console.log(newUser.me === newUser); // true
 
 - الـ =structuredClone= مش بتدعم الـfunction, وهترجع error لو حاولت تعمل clone لـobject عنده function property
 - عشان نحل المشكلة دي, يا اما نكتب كود بادينا, يا اما نستخدم =__.cloneDeep= من مكتبة *lodash*.
+- مفيش اي طريقة bult-in في اللغة لحد الان بتعمل *deep clone* للـobject functions.
 
 #+begin_src js
 // error
@@ -719,56 +884,551 @@ structuredClone({
 
 #+RESULTS:
 
-** Garbage Collection
-:PROPERTIES:
-:ID:       2664d4ed-476f-4689-86ca-8fa815484c4b
-:END:
+*** Object this
 
-- الـgarbage collector هو background thread منفصلة بيشغلها الـJS engine في الخلفية بالتوازي مع الـmain thread, ودوره انه يمسح اي *unreachable object*.
+**** What is =this=
 
-- الـgarbage collection في javascript معتمد علي مفهوم اساس وهو الـ *Reachability*:
-
-  - طول ما في طريق ممتد من الـroot لحد الـobject ده, فهو *Reachable* وعمره ما هيتمسح, سواء عن طريق reference مباشر من الـroot او سلسلة من الـreferences ممتدة من الـRoot.
-
-  -  لو مفيش طريق بادئ من الـroot لحد الـobject ده فهو *Unreachable* وهيتمسح من الـmemory.
-
-#+DOWNLOADED: screenshot @ 2026-08-13 00:52:50
-[[file:images/2026-08-13_00-52-50_screenshot.png]]
-
-
-
-*Roots*:
-
-- في قيم بتبقا *Reachable* بطبيعتها لانها مربوطة بـenvironments بتحافظ علي الـobjects اللي جواها طوال فترة الـlifetime بتاعتها زي:
-
-  - Global variables *(Global Scope / Window)*
-  - local variables/parameters of any allocated function on *stack*
-  - Resources allocated by *JS engine*.
-
-- مثلا الـglobal scope هو يعتبر *Root* لانه بيفضل موجود طوال الـlifetime بتاع الـweb application, فالـJS engine عمره ما يقدر يمسحه ما الـapplication شغال.
-
-*** Examples:
-
-- هنا مع ان الـ =user= اتمسح, الا ان الـobject نفسه لسا موجود في الـmemory لان لسا في reference ممتد من الـ *Root* بيشاور عليه (=admin=)
+- الـ =this= هي pointer للـobject نفسه, بتستخدم غالبا عشان نشير للـObject داخل نفسه.
+- احنا ممكن فعليا نشير للـObject من خلال اسمه, زي كدا وهيشتغل تمام.
 
 #+begin_src js
 let user = {
   name: "ziad",
+  age: 24,
+  sayHi() {
+    console.log("Hi", user.ziad);
+  },
 }
+
+user.sayHi(); // Hi, ziad
+#+end_src
+
+- لكن المشكلة بتظهر لما ناخد copy او reference تاني علي الـObject ده, لان الـ =admin= لما بيجي ينادي =sayHi= فهو بيطبع =user.name=, يعني بيطبع اسم الـobject التاني اصلا.
+
+- ولو الـObject التاني اتمسح فا =admin.sayHi= هيدي *Error* لان, =user.name= هيبقي null.
+
+#+begin_src js
+let user = {
+  name: "ziad",
+  age: 24,
+  sayHi() {
+    console.log("Hi", user.name);
+  },
+}
+
+user.sayHi(); // Hello, ziad
 
 let admin = user;
 
-user = null        // reference is deleted
+user = null;
 
-console.log(admin) // { name: "ziad" } is still alive in memory through 'admin'
+admin.sayHi(); // Error
 #+end_src
 
-#+begin_example
-        [ Global Scope ]       <======= ده هو الـ Root الحقيقي
-          /          \
-         /            \
-    (user)           (admin)   <======= References
-        \              /
-         v            v
-        { name: "Ziad" }       <======= ده الـ Object اللي جوه الـ Heap
-#+end_example
+- عشان كدا, الافضل اننا نستخدم الـ =this= للاشارة للـObject لانها اعتمادية اكتر وبحمينا من اي مشاكل ليها علاقة بالـreferences.
+
+#+begin_src js
+let user = {
+  name: "ziad",
+  age: 24,
+  sayHi() {
+    console.log("Hi", this.name);
+  },
+}
+#+end_src
+
+**** =this= Outside Objects
+
+*Non-strict*
+
+- Top Level: Window/Global.
+- Functions outside Object: Window.
+
+*Strict*
+
+- Top Level: Window/Global.
+- Functions outside Object: undefined.
+
+
+  - الـ =this= في الـ *non-strict* ديما بتهرب للـ *Window* في اي مكان تاني خارج الـObject.
+
+  - لكن في الـ *strict* الـ =this= بتساوي الـ *Window* في الـTop-Level فقط, و في اي مكان تاني غير الـObject هتساوي =undefined=.
+
+    ------------
+
+***** This in arrow functions
+
+  - في الـArrow functions لو عملنا access للـ =this= في الـstrict mode, الـ =this= هتطلع للـouter scope وهتساوي الـwindow
+
+  - عكس الـfunctions العادية زي ما قولنا, الـthis بتاعها هيكون undefined في الـstrict mode
+
+#+begin_src js
+"use strict"
+
+const sayHi = () => console.log(this.name);
+
+const sayHi2 = function () {
+  console.log(this.name);
+}
+
+sayHi(); // <empty string>
+sayHi2(); // Error: this is undefined
+#+end_src
+
+***** Object Literals inside functions
+
+- الـ =this= خارج نطاق الـfunction في الـnon-strict زي ما اتذكر فوق بتساوي الـwindow, و في الـstrict بتساوي undefined.
+
+- الجديد بقا ان القاعدة دي بتنطبق داخل الـfunction بأكملها, يعني حتي لو استخدمت الـ =this= داخل object literal زي كدا, فا مازال الـ =this= ده بيشاور علي الـwindow او undefined برضو.
+
+#+begin_src js
+// non-strict
+
+function makeUser(name) {
+  return {
+    name,
+    ref: this,
+  }
+}
+
+let user = makeUser("ziad");
+
+console.log(user.ref.name); // <empty string>
+
+///////////////////////////////////////////////
+
+"use strict"
+
+function makeUser(name) {
+  return {
+    name,
+    ref: this,
+  }
+}
+
+let user = makeUser("ziad");
+
+console.log(user.ref.name); // Error: this is undefined
+#+end_src
+
+#+begin_src js
+"use strict"
+const makeUser2 = (name) => {
+  return {
+    name,
+    ref: this,
+  }
+}
+
+let user2 = makeUser2("ali");
+
+console.log(user2.ref.name); // <empty string>
+#+end_src
+
+*** Object Chaining
+
+الـObject ده عشان بديهيا عشان ننادي الـmethods بتاعته لازم, نشير ليه الاول زي كدا.
+
+#+begin_src js
+let ladder = {
+  step: 0,
+  up() {
+    this.step++;
+  },
+  down() {
+    this.step--;
+  },
+  showStep: function() { // shows the current step
+    alert( this.step );
+  }
+};
+
+ladder.up();
+ladder.up();
+ladder.down();
+ladder.showStep(); // 1
+ladder.down();
+ladder.showStep(); // 0
+#+end_src
+
+
+- لكن احنا ممكن ننادي الـmethods بطريقة الـchaining زي كدا من غير ما نحتاج نشير للـobject, لان كل method بترجع الـ =this=, فا dot notation هيشير علي الـobject بشكل تلقائي من غير ما نحتاج نكتب اسمه.
+
+#+begin_src js
+let ladder = {
+  step: 0,
+  up() {
+    this.step++;
+    return this;
+  },
+  down() {
+    this.step--;
+    return this;
+  },
+  showStep() {
+    alert( this.step );
+    return this;
+  }
+};
+
+ladder.up().up().down().showStep().down().showStep(); // shows 1 then
+#+end_src
+
+*** Constructor Function
+
+**** What is
+
+- الـConstructor function بتعمل Object جديد, وبتربطه بالـ =this=, فا نقدر نستخدم الـ =this= ما اشارة للـObject نفسه بشكل طبيعي.
+  - وكمان قيمة الـ =this= بترجع, عشان نقدر ننادي علي الـproperties.
+
+- اي function ما عدا الـarrow, تقدر تستخدمها كا constructor باستخدام =new= ونفس الخصائص دي هتشتغل, بس الـconvention اننا نخلي اسم الـconstructor function يبقي captial عشان نميزها.
+
+#+begin_src js
+function User(name, isAdmin) {
+  this.name = name;
+  this.isAdmin = isAdmin;
+  this.nameAlias = (isAdmin ? "Admin: " : "User: ") + this.name;
+  this.printName = () => {
+    console.log(this.name);
+  }
+}
+
+let myUser = new User("ziad", true);
+
+console.log(myUser); // { name: "ziad", isAdmin: true, nameAlias: "Admin: ziad" }
+myUser.printName(); // ziad
+#+end_src
+
+**** Prototype
+
+- كمان ممكن تحط methods في الـprototype وكل الـObjects هتورثها اكنها static methods.
+- وده بيحسن الاداء لان الـmethods اللي في الـprototype بتتخزن مرة واحدة فقط في الـmemory.
+
+#+begin_src js
+function User(name, isAdmin) {
+  this.name = name;
+  this.isAdmin = isAdmin;
+  this.nameAlias = (isAdmin ? "Admin: " : "User: ") + this.name;
+}
+
+User.prototype.printName = function() {
+  console.log(this.name);
+}
+
+let myUser = new User("ziad", true);
+console.log(myUser);
+
+myUser.printName();
+#+end_src
+
+**** Constructor vs Factory Functions
+
+- الـFactory functions الـthis فيها مش بيكون مربوط بالـObject الجديد, لانه بيكون بيساوي الـWindow او undefined وقيمته مش ببتغير, فا مش بنقدر نستخدم الـ =this= كا اشارة للـObject داخل الـfactory function
+
+#+begin_src js
+
+function makeUser(name, isAdmin) {
+  return {
+    name,
+    isAdmin,
+    nameAlias: (isAdmin ? "Admin: " : "User: ") + this.name,
+  }
+}
+
+let user = makeUser("ziad", true);
+
+console.log(user) // Object { name: "ziad", isAdmin: true, nameAlias: "Admin: " }
+#+end_src
+
+**** Anonymous Constructor Function / Single-Instance Object
+
+- الـ Constructor function/Classes غير انها بتقدر تعملنا blue print نعمل منه objects كتير بنفس الموصفات, الا انها بتقدم حاجات تانية كتير كويسة زي الـencapsulation مثلا.
+
+  - نقدر نستخدم الـanonymous constructor في اننا نعمل encapsulation ونستفيد من الـprivate variables وكمان يبقي عندنا properties محسوبة بشكل معقد.
+
+  - وكمان مش هنلوث الـGlobal scope بكل الـvariables اللي احنا استخدمناها.
+
+  - وفي الاخر هيطلعنا single instance بدون blue-print, يعني من الاخر بنقدر نستفيد بمميزات الـClass/Constructor function بدون الـreusability بتاعتهم.
+
+#+begin_src js
+// Normal Literal Object
+let user = {
+  name: "John",
+  // if (something) { ... } // Syntax Error!
+};
+
+// Anonymous Constructor Function
+let user = new function() {
+  this.name = "John";
+
+  // private variables and complex evaluation
+  let now = new Date();
+  if (now.getHours() < 12) {
+    this.greeting = "Good Morning";
+  } else {
+    this.greeting = "Good Evening";
+  }
+};
+#+end_src
+
+**** new.target
+
+- الـ =new.target= بيساوي الـconstructor نفسه, او =undefined= لو الـuser مستخدمش =new=, وفي الحالة دي هيرجعلوا undefined مش هيرجعلوا object جديد.
+- فا ممكن نتغاضي عن حاجة زي كدا ونعيد مناداة الـconstructor باستخدام =new=, والـconstructor هيشتغل بشكل طبيعي.
+
+#+begin_src js
+function User(name, isAdmin) {
+  if (new.target == undefined)
+    return new User(name, isAdmin);
+  this.name = name;
+  this.isAdmin = isAdmin;
+  this.nameAlias = (isAdmin ? "Admin: " : "User: ") + this.name;
+}
+
+let myUser = User("ziad", true);
+
+console.log(myUser); // { name: "ziad", isAdmin: true, nameAlias: "Admin: ziad" }
+#+end_src
+
+**** Retrun statement
+
+الـConstructor function بشكل افتراضي بترجع الـ =this=, لكن انت ممكن تعمل override للكلام ده.
+
+- لو حاولت ترجع primitive, هيتم تجاهله وهيرجع الـ =this= عادي.
+
+#+begin_src js
+function User(name, isAdmin) {
+  this.name = name;
+  this.isAdmin = isAdmin;
+  this.nameAlias = (isAdmin ? "Admin: " : "User: ") + this.name;
+
+  return 5;
+}
+
+let myUser = new User("ziad", true);
+
+console.log(myUser); // { name: "ziad", isAdmin: true, nameAlias: "Admin: ziad" }
+#+end_src
+
+- لو رجعت object تاني, هيرجع مكان الـ =this=.
+
+#+begin_src js
+function User(name, isAdmin) {
+  this.name = name;
+  this.isAdmin = isAdmin;
+  this.nameAlias = (isAdmin ? "Admin: " : "User: ") + this.name;
+
+  return { name: "ali" };
+}
+
+let myUser = new User("ziad", true);
+
+console.log(myUser); // { name: "ali" }
+#+end_src
+
+*** Primitive Conversions
+
+- الـObjects بيكون ليها primitive conversions لما بنحاول نطبق عليها عمليات بتتوقع types تانية غير الـobjects.
+  - زي العمليات الحسابية *"number"* او عمليات الطباعة *"string"* او العمليات اللي ليها كذا حالة زي الـ =+= ممكن يستخدم في الجمع او الـstring concatenation. بتكون *"default"*.
+
+- الـJS engine بيحدد نية العملية عن طريق الـ *Hint*:
+  - *"string"*: لما تكون العملية محتاجة نص زي =alert= او استخدام object كا key داخل object تاني
+
+=anotherObj[obj]=
+
+- *"number"*: في العمليات الحسابية
+- *"default"*: في اي عمليه تانية واشهر مثال: الجمع.
+
+**** Conversion Algorithms
+
+- لما الـengine بيحدد الـhint, فا فاضل بقا بختار الـfunction المناسبة للـhint:
+- في 3 دوال الـengine هيختار منهم بالاولوية دي:
+
+  =Symbol.toPrimitive=
+
+  - وده well-known symbol بيستخدم في تعديل سلوك الـObject to primitive الافتراضي في الـObjects.
+
+  - بيكون عبارة عن function بتستقبل الـhint كا parameter وبتتصرف بناءا عليه.
+
+  - ممكن تستخدمه في single-instance او constructor function او class.
+
+#+begin_src js
+function Product(id, name, price) {
+  this.id = id;
+  this.name = name;
+  this.price = price;
+}
+
+Product.prototype[Symbol.toPrimitive] = function(hint) {
+  switch(hint) {
+    case "string":
+      return `${this.id} - ${this.name} - $${this.price}`;
+    case "number":
+    case "default":
+      return this.price;
+  }
+}
+
+let mobile = new Product("1", "mobile", 300);
+let laptop = new Product("1", "laptop", 700);
+
+alert(mobile) // 1 - mobile - $300
+alert(laptop) // 1 - laptop - $700
+
+console.log(mobile + 10) // 310
+console.log(mobile + laptop) // 1000
+#+end_src
+
+
+=toString()=
+=valueOf()=
+
+- الـ =toString()= ثم الـ =valueOf()=
+  - السولك الطبيعي لـtoString انها ترجع ="[object][object]"=, ودي الـengine بيناديها لما الـhint يكون *string*
+  - السلوك الطبيعي للـvalueOf انها ترجع الـobject نفسه, والـengine بيناديها لما الـhint يكون *default* او *number*
+    - لو رجعت الـobject نفسه الـengine هتجاهلها وهينادي toString, ولو كانت معدلة ورجعت primitive زي كدا, فا الـengine هيعتمدها مع الـdefault والـnumber.
+
+#+begin_src js
+
+function Product(id, name, price) {
+  this.id = id;
+  this.name = name;
+  this.price = price;
+
+  this.toString = () => this.name;
+  this.valueOf = () => this.price;
+}
+
+let mobile = new Product("1", "mobile", 300);
+let laptop = new Product("1", "laptop", 700);
+
+
+alert(mobile) // 1 - mobile - $300
+alert(laptop) // 1 - laptop - $700
+
+console.log(mobile + 10) // 310
+console.log(mobile + laptop) // 1000
+console.log(laptop.toString()) // laptop
+console.log(laptop.valueOf()) // 700
+#+end_src
+
+** Advanced Data Types
+*** Symbol
+
+- الـSymbol هو *primitive type* بيكون عبارة عن *unique identifier* مش بيتكرر ابدا.
+
+#+begin_src js
+let id1 = Symbol("id");
+let id2 = Symbol("id");
+
+console.log(id1 == id2) // false
+#+end_src
+
+- الـSymbol بياخد description بس دا بيكون مجرد label ومش بيفرق في حاجة.
+
+#+begin_src js
+let id = Symbol("id");
+
+console.log(id.description) // id
+#+end_src
+
+**** Hidden Object key
+
+- الـSymbol ممكن يستخدم كا key في الـobject, وبيكون مخفي ومش بيظهر في الـloops او اي حاجة تانية.
+- والحركة دي بتنفعنا لما نكون بنتعامل مع objects جاية من مكتبة خارجية, وعاوزين نعدل فيها ونضيف فيها حاجات جديدة بس من غير ما نبوظ حاجة في المكتبة, لان الـkeys اللي هنضيفها هتكون مخفية ومفيش اي طريقة تقدر توصلها الا عن طريق الـSymbol.
+
+#+begin_src js
+let user = {
+  id: "1",
+  name: "ziad",
+  age: 24,
+  isAdmin: true,
+}
+
+let id = Symbol("id");
+user[id] = 123;
+
+console.log(user["id"]); // 1 (added by library)
+console.log(user[id]); // 123 (added by us)
+#+end_src
+
+**** Global Symbols
+
+=Symbol.for(key)=
+
+- لو عاوز تشارك الـSymbols من غير ما تعملها copy بطريقة مباشرة زي كدا, ممكن تستخدم =Symbol.for= وده بيسجل الـSymbol في الـGlobal registry بتاعت البرنامج, واي ملف في نفس البرنامج يقدر يقرأه. والـdescription بتاع الـSymbol بيكون عبارة عن *key*.
+
+- لو الـSymbol مش موجود, هيعمل واحد جديد ويسجله.
+
+#+begin_src js
+let id = Symbol("id");
+let id2 = id;
+
+console.log(id == id2); // true
+
+//////////////////////////////////////////
+
+let id = Symbol.for("id");
+let id2 = Symbol.for("id");
+
+console.log(id == id2); // true
+#+end_src
+
+
+=Symbol.keyFor(sym)=
+
+- لو عندك Symbol وعاوز تعرف هو متسجل في الـglobal registry ولا لا.
+
+#+begin_src js
+let globalSymbol = Symbol.for("id");
+let id = Symbol("id");
+
+console.log(Symbol.keyFor(globalSymbol)); // id, global symbol
+console.log(Symbol.keyFor(id)); // undefined, not global
+#+end_src
+
+*** Primitive as Object / Auto boxing
+
+- الـ *primitive data types* هي عبارة عن قيمة واحدة بسيطة ومع ذلك ممكن نستخدم معاها properties زي الـobjects.
+- ده بيحصل بسبب الـ *Auto boxing*:
+  - الـengine بيغلف بياخد القيمة "hello" ويغلفها بـtemporary object من نفس النوع
+  - بينادي الـ =toUpperCase= اللي هي جزء من الـ =String.prototype=
+  - وبعد كدا بيرجع القيمة الجديدة وبيمسح الـobject المؤقت.
+
+#+begin_src js
+let str = "hello";
+let uStr = str.toUpperCase();
+console.log(str); // same str: hello
+console.log(uStr); // new str: HELLO
+#+end_src
+
+- الـPrimitive Constructors زي Number, String, Boolean استخدامهم لازم يكون بحذر لان ممكن ننسي ونتعامل معاهم علي انهم primitives.
+
+#+begin_src js :results output
+let zero = new Number(0);
+
+console.log(typeof 0); // number
+console.log(typeof zero); // object
+
+if (zero) {
+  console.log("zero is trucy");
+}
+#+end_src
+
+#+RESULTS:
+: number
+: object
+: zero is trucy
+
+**** New Object vs Type conversion
+
+- الـ =new= بيجبر الـengine يعمل object جديد, اما من غير new بيشتغل كا type conversion.
+
+#+begin_src js :results output
+console.log(typeof Number(0));
+console.log(typeof new Number(0));
+#+end_src
+
+#+RESULTS:
+: number
+: object

@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مرجع HTML الشامل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/base16/gruvbox-dark-medium.min.css">
+<style>
+:root{
+  --bg0:#282828; --bg1:#32302f; --bg2:#3a3735; --bg3:#45403d; --bg4:#4f4945;
+  --fg:#d4be98; --fg-dim:#a89984; --fg-muted:#7c6f64;
+  --red:#ea6962; --orange:#e78a4e; --yellow:#d8a657; --green:#a9b665;
+  --aqua:#89b482; --blue:#7daea3; --purple:#d3869b;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0; background:var(--bg0); color:var(--fg);
+  font-family:'Cairo',sans-serif; direction:rtl; text-align:right;
+  line-height:1.9; padding-bottom:4rem;
+}
+.wrap{max-width:880px; margin:0 auto; padding:2.5rem 1.5rem 3rem;}
+
+header.page-head{ text-align:center; padding:1rem 0 2.2rem; border-bottom:1px dashed var(--bg3); margin-bottom:2rem;}
+header.page-head h1{ font-size:2rem; color:var(--yellow); margin:0 0 .4rem; font-weight:800;}
+header.page-head p.subtitle{ color:var(--fg-dim); margin:0 0 1.2rem; font-size:1rem;}
+.controls{ display:flex; justify-content:center; gap:.6rem;}
+button#toggle-all{
+  font-family:'JetBrains Mono',monospace; background:var(--bg1); color:var(--aqua);
+  border:1px solid var(--bg4); border-radius:6px; padding:.5rem 1rem; cursor:pointer; font-size:.85rem;
+  direction:ltr;
+}
+button#toggle-all:hover{ background:var(--bg2); border-color:var(--aqua);}
+
+details.org{ border:1px solid var(--bg3); border-radius:10px; background:var(--bg1); margin-bottom:1rem; overflow:hidden;}
+details.org[open] > summary{ border-bottom:1px solid var(--bg3);}
+details.org > summary{
+  list-style:none; cursor:pointer; padding:.9rem 1.2rem; font-weight:700; color:var(--fg);
+  display:flex; align-items:center; gap:.6rem; user-select:none;
+}
+details.org > summary::-webkit-details-marker{ display:none;}
+summary .stars{ font-family:'JetBrains Mono',monospace; font-weight:700;}
+summary .chev{ margin-inline-start:auto; font-family:'JetBrains Mono',monospace; color:var(--fg-muted); transition:transform .15s ease;}
+details.org[open] > summary .chev{ transform:rotate(90deg); color:var(--aqua);}
+
+.org-h1 > summary{ font-size:1.2rem;}
+.org-h1 > summary .stars{ color:var(--orange);}
+.org-h2{ margin:.9rem 1.2rem; border-radius:8px;}
+.org-h2 > summary{ font-size:1.02rem;}
+.org-h2 > summary .stars{ color:var(--aqua);}
+.org-h3{ margin:.8rem 1.1rem; border-radius:8px;}
+.org-h3 > summary{ font-size:.95rem;}
+.org-h3 > summary .stars{ color:var(--purple);}
+
+.body-content{ padding:.2rem 1.2rem 1.2rem;}
+.body-content > *:first-child{ margin-top:.6rem;}
+
+p{ margin:.8rem 0;}
+strong{ color:var(--yellow);}
+em{ color:var(--green); font-style:normal; border-bottom:1px dotted var(--green);}
+
+ul, ol{ padding-inline-start:1.4rem; margin:.8rem 0;}
+li{ margin-bottom:.45rem;}
+
+:not(pre) > code, .inline-code{
+  font-family:'JetBrains Mono',monospace; direction:ltr; unicode-bidi:isolate; display:inline-block;
+  background:var(--bg2); color:var(--aqua); padding:.05em .45em; border-radius:4px; font-size:.87em;
+  border:1px solid var(--bg3);
+}
+
+pre{
+  background:var(--bg0); border:1px solid var(--bg3); border-radius:8px; padding:1rem 1.1rem;
+  overflow-x:auto; direction:ltr; text-align:left; margin:1rem 0;
+}
+pre code.hljs{ font-family:'JetBrains Mono',monospace !important; font-size:.83rem; line-height:1.65; background:transparent !important; padding:0 !important;}
+
+table{ width:100%; border-collapse:collapse; margin:1.1rem 0; direction:ltr; text-align:left; font-family:'JetBrains Mono',monospace; font-size:.83rem;}
+th{ background:var(--bg2); color:var(--yellow); padding:.55rem .8rem; border-bottom:2px solid var(--bg4); font-weight:700;}
+td{ padding:.55rem .8rem; border-bottom:1px solid var(--bg3); color:var(--fg);}
+tbody tr:hover td{ background:var(--bg2);}
+
+.term-list{ display:flex; flex-direction:column; gap:.9rem; margin:1rem 0;}
+.term-item .term{ margin-bottom:.4rem;}
+.term-item p.desc{ margin:0;}
+
+.callout{ border-inline-start:4px solid var(--orange); background:var(--bg2); padding:.8rem 1rem; border-radius:6px; margin:1rem 0;}
+.callout strong{ color:var(--orange);}
+
+.note{ color:var(--fg-dim); font-size:.92rem;}
+
+.modeline{
+  position:fixed; bottom:0; left:0; right:0; background:var(--bg1); border-top:1px solid var(--bg3);
+  color:var(--fg-dim); font-family:'JetBrains Mono',monospace; font-size:.76rem; padding:.45rem 1rem;
+  display:flex; justify-content:space-between; direction:ltr; z-index:10;
+}
+.modeline strong{ color:var(--yellow);}
+
+::selection{ background:var(--bg4); color:var(--yellow);}
+
+@media (max-width:600px){
+  .wrap{padding:1.5rem 1rem 3rem;}
+  header.page-head h1{font-size:1.4rem;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="page-head">
+<h1>مرجع HTML الشامل</h1>
+<p class="subtitle">مراجعة كاملة + شرح الـ Semantic HTML لمطور Backend</p>
+<div class="controls"><button id="toggle-all">Expand All ▸</button></div>
+</header>
+
+<section>
+<p>HTML (HyperText Markup Language) مش لغة برمجة، هي لغة <strong>markup</strong> - وظيفتها إنها تحدد الـ structure والمحتوى بتاع الصفحة، مش الـ logic ولا الـ behavior. هي الـ representation اللي المتصفح بياخدها ويرندرها، وبعدين الـ CSS بيتحكم في الشكل، والـ JavaScript بيضيف السلوك.</p>
+<p>ليه مهم إنك تكون فاهم HTML كويس حتى وانت متجه للـ backend؟</p>
+<ul>
+<li>انت اللي بترجع الـ HTML من السيرفر (server-side rendering, templates زي EJS/Pug/Jinja).</li>
+<li>فهمك للـ forms ازاي بتبعت data هو أساس فهمك للـ HTTP requests.</li>
+<li>الـ semantic HTML بيأثر على الـ SEO والـ accessibility، وده حاجة ممكن يتسألك عنها في الانترفيوهات.</li>
+</ul>
+</section>
+
+<details class="org org-h1">
+<summary><span class="stars">*</span> هيكل مستند HTML الأساسي <span class="chev">▸</span></summary>
+<div class="body-content">
+<p>كل صفحة HTML شكلها الأساسي كدا:</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Page Title&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;!-- content goes here --&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+<details class="org org-h2">
+<summary><span class="stars">**</span> شرح كل سطر <span class="chev">▸</span></summary>
+<div class="body-content">
+<div class="term-list">
+<div class="term-item"><div class="term"><code class="inline-code">&lt;!DOCTYPE html&gt;</code></div><p class="desc">بيقول للمتصفح إن الصفحة دي HTML5. من غيرها المتصفح بيدخل في "quirks mode" وممكن يرندر الصفحة بطريقة غريبة.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;html&gt;</code></div><p class="desc">الـ root element. الـ attribute <code class="inline-code">lang</code> مهم للـ accessibility (screen readers) والـ SEO. لو الصفحة عربي بتحط <code class="inline-code">dir="rtl"</code> كمان.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;head&gt;</code></div><p class="desc">مفيهوش حاجة بتتعرض في الصفحة نفسها، ده metadata بس (عنوان، charset، links لملفات CSS، إلخ).</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;body&gt;</code></div><p class="desc">هنا كل المحتوى اللي المستخدم شايفه فعليًا.</p></div>
+</div>
+</div>
+</details>
+</div>
+</details>
+
+<details class="org org-h1">
+<summary><span class="stars">*</span> عناصر الـ head المهمة <span class="chev">▸</span></summary>
+<div class="body-content">
+<table>
+<thead><tr><th>Element</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>meta charset="UTF-8"</td><td>Sets character encoding, must be first in head</td></tr>
+<tr><td>meta name="viewport"</td><td>Essential for responsive design on mobile</td></tr>
+<tr><td>meta name="description"</td><td>Page description, shown in search results (SEO)</td></tr>
+<tr><td>title</td><td>Title shown in the browser tab</td></tr>
+<tr><td>link rel="stylesheet"</td><td>Links an external CSS file</td></tr>
+<tr><td>link rel="icon"</td><td>The favicon</td></tr>
+<tr><td>script</td><td>Links or writes JavaScript</td></tr>
+</tbody>
+</table>
+<pre><code class="language-html">&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;meta name="description" content="Short page description"&gt;
+    &lt;title&gt;Example&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+    &lt;link rel="icon" href="favicon.ico"&gt;
+    &lt;script src="app.js" defer&gt;&lt;/script&gt;
+&lt;/head&gt;</code></pre>
+<p class="note">ملحوظة: <code class="inline-code">defer</code> بتخلي السكريبت يتحمل بالتوازي مع الـ HTML بس يتنفذ بعد ما الـ DOM يخلص parsing. ده أفضل من <code class="inline-code">async</code> في أغلب الحالات لو ترتيب تنفيذ السكريبتات مهم ليك.</p>
+</div>
+</details>
+
+<details class="org org-h1">
+<summary><span class="stars">*</span> النصوص والعناوين <span class="chev">▸</span></summary>
+<div class="body-content">
+
+<details class="org org-h2">
+<summary><span class="stars">**</span> العناوين (Headings) <span class="chev">▸</span></summary>
+<div class="body-content">
+<p>فيه 6 مستويات من <code class="inline-code">&lt;h1&gt;</code> لحد <code class="inline-code">&lt;h6&gt;</code>. القاعدة المهمة: العناوين مش بس للشكل (حجم الخط)، دي بتبني الـ outline الهيكلي بتاع الصفحة. لازم يبقى فيه <code class="inline-code">&lt;h1&gt;</code> واحد بس في الصفحة (غالبًا)، وميتقفزش من <code class="inline-code">&lt;h2&gt;</code> لـ <code class="inline-code">&lt;h4&gt;</code> من غير <code class="inline-code">&lt;h3&gt;</code>.</p>
+<pre><code class="language-html">&lt;h1&gt;Main Heading&lt;/h1&gt;
+&lt;h2&gt;Subheading&lt;/h2&gt;
+&lt;h3&gt;Smaller Heading&lt;/h3&gt;</code></pre>
+</div>
+</details>
+
+<details class="org org-h2">
+<summary><span class="stars">**</span> الفقرات وعناصر النص <span class="chev">▸</span></summary>
+<div class="body-content">
+<div class="term-list">
+<div class="term-item"><div class="term"><code class="inline-code">&lt;p&gt;</code></div><p class="desc">فقرة نصية.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;span&gt;</code></div><p class="desc">عنصر inline من غير معنى دلالي، بيتستخدم عشان تلف حتة نص عشان تعمللها styling أو تمسكها بالـ JS.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;div&gt;</code></div><p class="desc">عنصر block من غير معنى دلالي، بيتستخدم كـ container.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;br&gt;</code></div><p class="desc">سطر جديد (self-closing، مفيهوش closing tag).</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;hr&gt;</code></div><p class="desc">خط فاصل أفقي.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;strong&gt;</code></div><p class="desc">أهمية قوية (بيتعرض bold افتراضيًا، بس المعنى مش الشكل بس - الـ screen reader بيغير نبرة الصوت).</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;em&gt;</code></div><p class="desc">تأكيد/emphasis (بيتعرض italic افتراضيًا).</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;b&gt;</code>, <code class="inline-code">&lt;i&gt;</code></div><p class="desc">نفس الشكل بتاع strong و em بس من غير معنى دلالي - نادرًا ما تحتاجهم دلوقتي.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;code&gt;</code></div><p class="desc">نص كود inline.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;pre&gt;</code></div><p class="desc">نص محفوظ الـ whitespace بتاعه زي ما هو (بيتستخدم غالبًا مع code).</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;blockquote&gt;</code>, <code class="inline-code">&lt;q&gt;</code></div><p class="desc">اقتباسات (block و inline).</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;mark&gt;</code></div><p class="desc">تظليل نص (زي الهايلايتر).</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;small&gt;</code></div><p class="desc">نص فرعي أصغر (زي disclaimers).</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;abbr title="..."&gt;</code></div><p class="desc">اختصار، بيظهر الشرح لما تعمل hover.</p></div>
+</div>
+<pre><code class="language-html">&lt;p&gt;This is &lt;strong&gt;very important&lt;/strong&gt; text and this is &lt;em&gt;emphasized&lt;/em&gt; text.&lt;/p&gt;
+&lt;p&gt;Use &lt;code&gt;git status&lt;/code&gt; to check the status.&lt;/p&gt;
+&lt;abbr title="HyperText Markup Language"&gt;HTML&lt;/abbr&gt;</code></pre>
+</div>
+</details>
+
+</div>
+</details>
+
+<details class="org org-h1">
+<summary><span class="stars">*</span> الروابط والصور <span class="chev">▸</span></summary>
+<div class="body-content">
+
+<details class="org org-h2">
+<summary><span class="stars">**</span> الروابط <span class="chev">▸</span></summary>
+<div class="body-content">
+<pre><code class="language-html">&lt;a href="https://example.com" target="_blank" rel="noopener noreferrer"&gt;Link&lt;/a&gt;
+&lt;a href="/about"&gt;Internal page&lt;/a&gt;
+&lt;a href="#section1"&gt;Link to a section on this page&lt;/a&gt;
+&lt;a href="mailto:test@example.com"&gt;Email&lt;/a&gt;
+&lt;a href="tel:+201234567890"&gt;Phone&lt;/a&gt;</code></pre>
+<div class="term-list">
+<div class="term-item"><div class="term"><code class="inline-code">target="_blank"</code></div><p class="desc">بيفتح في تاب جديد. لازم دايمًا يترفق معاه <code class="inline-code">rel="noopener noreferrer"</code> لأسباب أمنية (الصفحة الجديدة تقدر توصل لـ <code class="inline-code">window.opener</code> وتعمل حاجات ضارة).</p></div>
+</div>
+<p>الروابط النسبية (<code class="inline-code">/about</code>) بتتحسب من الـ domain الحالي.</p>
+</div>
+</details>
+
+<details class="org org-h2">
+<summary><span class="stars">**</span> الصور <span class="chev">▸</span></summary>
+<div class="body-content">
+<pre><code class="language-html">&lt;img src="cat.jpg" alt="A cat sleeping on a chair" width="400" height="300" loading="lazy"&gt;</code></pre>
+<div class="term-list">
+<div class="term-item"><div class="term"><code class="inline-code">alt</code></div><p class="desc">مش اختياري فعليًا. بيتقرا بواسطة screen readers، وبيظهر لو الصورة معملتش load. مهم جدًا للـ accessibility والـ SEO.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">width</code>, <code class="inline-code">height</code></div><p class="desc">حددهم دايمًا حتى لو الحجم النهائي هيتحدد بالـ CSS - كدا المتصفح بيحجز المساحة من الأول وميحصلش layout shift وقت ما الصورة تحمل.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">loading="lazy"</code></div><p class="desc">تحميل الصورة يتأجل لحد ما تقرب تظهر في الشاشة، مفيد للـ performance.</p></div>
+</div>
+</div>
+</details>
+
+</div>
+</details>
+
+<details class="org org-h1">
+<summary><span class="stars">*</span> القوائم <span class="chev">▸</span></summary>
+<div class="body-content">
+<pre><code class="language-html">&lt;!-- unordered list --&gt;
+&lt;ul&gt;
+    &lt;li&gt;First item&lt;/li&gt;
+    &lt;li&gt;Second item&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;!-- ordered list --&gt;
+&lt;ol&gt;
+    &lt;li&gt;First step&lt;/li&gt;
+    &lt;li&gt;Second step&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;!-- description list --&gt;
+&lt;dl&gt;
+    &lt;dt&gt;HTML&lt;/dt&gt;
+    &lt;dd&gt;Markup language for the web&lt;/dd&gt;
+&lt;/dl&gt;</code></pre>
+</div>
+</details>
+
+<details class="org org-h1">
+<summary><span class="stars">*</span> الجداول <span class="chev">▸</span></summary>
+<div class="body-content">
+<p>الجداول لازم تتستخدم للبيانات الجدولية بس (زي جدول أسعار أو نتائج) - مش لعمل layout للصفحة، ده كان غلط شائع زمان.</p>
+<pre><code class="language-html">&lt;table&gt;
+    &lt;caption&gt;Salary table&lt;/caption&gt;
+    &lt;thead&gt;
+        &lt;tr&gt;
+            &lt;th&gt;Name&lt;/th&gt;
+            &lt;th&gt;Salary&lt;/th&gt;
+        &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+        &lt;tr&gt;
+            &lt;td&gt;Ahmed&lt;/td&gt;
+            &lt;td&gt;10000&lt;/td&gt;
+        &lt;/tr&gt;
+    &lt;/tbody&gt;
+    &lt;tfoot&gt;
+        &lt;tr&gt;
+            &lt;td&gt;Total&lt;/td&gt;
+            &lt;td&gt;10000&lt;/td&gt;
+        &lt;/tr&gt;
+    &lt;/tfoot&gt;
+&lt;/table&gt;</code></pre>
+<p><code class="inline-code">&lt;th&gt;</code> لعناوين الأعمدة/الصفوف (بتتعرض bold ومتمركزة افتراضيًا، ومهمة دلاليًا للـ screen readers). و <code class="inline-code">scope="col"</code> أو <code class="inline-code">scope="row"</code> عليه بيوضح هي عنوان لعمود ولا لصف.</p>
+</div>
+</details>
+
+<details class="org org-h1">
+<summary><span class="stars">*</span> الفورمز - مهم جدًا للـ Backend <span class="chev">▸</span></summary>
+<div class="body-content">
+<p>الفورمز هي أهم جزء لازم تفهمه كـ backend developer، لأنها الطريقة اللي البيانات بتتبعت بيها من المتصفح للسيرفر.</p>
+<pre><code class="language-html">&lt;form action="/submit" method="POST" enctype="multipart/form-data"&gt;
+    &lt;label for="username"&gt;Username&lt;/label&gt;
+    &lt;input type="text" id="username" name="username" required minlength="3"&gt;
+
+    &lt;label for="email"&gt;Email&lt;/label&gt;
+    &lt;input type="email" id="email" name="email" required&gt;
+
+    &lt;label for="password"&gt;Password&lt;/label&gt;
+    &lt;input type="password" id="password" name="password" required&gt;
+
+    &lt;label for="bio"&gt;Bio&lt;/label&gt;
+    &lt;textarea id="bio" name="bio" rows="4"&gt;&lt;/textarea&gt;
+
+    &lt;label for="country"&gt;Country&lt;/label&gt;
+    &lt;select id="country" name="country"&gt;
+        &lt;option value="eg"&gt;Egypt&lt;/option&gt;
+        &lt;option value="sa"&gt;Saudi Arabia&lt;/option&gt;
+    &lt;/select&gt;
+
+    &lt;input type="checkbox" id="terms" name="terms" required&gt;
+    &lt;label for="terms"&gt;I agree to the terms&lt;/label&gt;
+
+    &lt;input type="file" name="avatar"&gt;
+
+    &lt;button type="submit"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+
+<details class="org org-h2">
+<summary><span class="stars">**</span> حاجات لازم تركز عليها كـ backend developer <span class="chev">▸</span></summary>
+<div class="body-content">
+
+<details class="org org-h3">
+<summary><span class="stars">***</span> method: GET مقابل POST <span class="chev">▸</span></summary>
+<div class="body-content">
+<div class="term-list">
+<div class="term-item"><div class="term"><code class="inline-code">GET</code></div><p class="desc">البيانات بتتحط في الـ URL نفسه كـ query string. مناسب للبحث/الفلترة، مش مناسب لبيانات حساسة (لأنها بتظهر في الـ URL وبتتسجل في logs/history).</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">POST</code></div><p class="desc">البيانات بتتبعت في الـ body بتاع الـ HTTP request، مش في الـ URL. ده اللي بتستخدمه لأي حاجة بتغير حالة على السيرفر (تسجيل، دفع، رفع ملفات).</p></div>
+</div>
+</div>
+</details>
+
+<details class="org org-h3">
+<summary><span class="stars">***</span> enctype <span class="chev">▸</span></summary>
+<div class="body-content">
+<p>بيحدد إزاي البيانات هتتشفر وقت الإرسال (لازم يكون method="POST"):</p>
+<table>
+<thead><tr><th>Value</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>application/x-www-form-urlencoded</td><td>default, plain text fields</td></tr>
+<tr><td>multipart/form-data</td><td>required when the form has a file input</td></tr>
+<tr><td>text/plain</td><td>rarely used</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+
+<details class="org org-h3">
+<summary><span class="stars">***</span> الـ name attribute هو المفتاح <span class="chev">▸</span></summary>
+<div class="body-content">
+<p>الـ backend بياخد البيانات من خلال الـ <code class="inline-code">name</code> مش الـ <code class="inline-code">id</code>. يعني لو الـ input اسمه <code class="inline-code">name="email"</code>، هتلاقيه جاي في <code class="inline-code">req.body.email</code> (في Express مثلًا). الـ <code class="inline-code">id</code> ده بس للـ HTML/CSS/JS جوه المتصفح.</p>
+</div>
+</details>
+
+<details class="org org-h3">
+<summary><span class="stars">***</span> أنواع الـ input <span class="chev">▸</span></summary>
+<div class="body-content">
+<table>
+<thead><tr><th>Type</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>text</td><td>plain text</td></tr>
+<tr><td>email</td><td>validates email format automatically</td></tr>
+<tr><td>password</td><td>masks the input</td></tr>
+<tr><td>number</td><td>numeric input, supports min/max/step</td></tr>
+<tr><td>checkbox</td><td>multiple choice (yes/no)</td></tr>
+<tr><td>radio</td><td>single choice from a group (share the same name)</td></tr>
+<tr><td>file</td><td>file upload</td></tr>
+<tr><td>date, time, datetime-local</td><td>date/time with built-in UI</td></tr>
+<tr><td>hidden</td><td>hidden data submitted with the form</td></tr>
+<tr><td>submit</td><td>submit button</td></tr>
+<tr><td>tel, url</td><td>specialized type with matching mobile keyboard</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+
+<details class="org org-h3">
+<summary><span class="stars">***</span> Validation attributes <span class="chev">▸</span></summary>
+<div class="body-content">
+<div class="term-list">
+<div class="term-item"><div class="term"><code class="inline-code">required</code></div><p class="desc">الحقل إجباري.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">minlength</code>, <code class="inline-code">maxlength</code></div><p class="desc">طول النص.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">min</code>, <code class="inline-code">max</code></div><p class="desc">للأرقام والتواريخ.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">pattern="regex"</code></div><p class="desc">تحقق بـ regular expression.</p></div>
+</div>
+<div class="callout"><strong>⚠️ مهم جدًا:</strong> الـ client-side validation دي مجرد UX تحسين. المتصفح ممكن يتلعب فيه بسهولة (حتى من الـ devtools أو بـ curl مباشرة). لازم دايمًا تعمل validation تاني على السيرفر - متثقش في أي حاجة جاية من الكلاينت.</div>
+</div>
+</details>
+
+<details class="org org-h3">
+<summary><span class="stars">***</span> الفورم من غير JavaScript <span class="chev">▸</span></summary>
+<div class="body-content">
+<p>لو مفيش <code class="inline-code">onsubmit</code> بيعمل <code class="inline-code">preventDefault()</code>، الضغط على submit بيعمل full page navigation - المتصفح بيبني HTTP request كامل (GET أو POST حسب الـ method) ويروح بيه على الـ <code class="inline-code">action</code> URL. ده أساس فهم إزاي الفورمز شغالة من زمان قبل ما الـ AJAX/fetch يبقى موجود، ولسه شغال لحد دلوقتي كـ progressive enhancement fallback.</p>
+</div>
+</details>
+
+</div>
+</details>
+
+</div>
+</details>
+
+<details class="org org-h1">
+<summary><span class="stars">*</span> Semantic HTML - الشرح التفصيلي <span class="chev">▸</span></summary>
+<div class="body-content">
+
+<details class="org org-h2">
+<summary><span class="stars">**</span> إيه هو الـ Semantic HTML؟ <span class="chev">▸</span></summary>
+<div class="body-content">
+<p>الـ semantic elements هي عناصر بتوصف <strong>معناها</strong> مش بس شكلها. يعني <code class="inline-code">&lt;div&gt;</code> معندوش أي معنى - هو مجرد صندوق. لكن <code class="inline-code">&lt;nav&gt;</code> معناه "ده menu للتنقل"، و <code class="inline-code">&lt;article&gt;</code> معناه "ده محتوى مستقل قائم بذاته".</p>
+<p>الفرق العملي: <code class="inline-code">&lt;div class="nav"&gt;</code> و <code class="inline-code">&lt;nav&gt;</code> ممكن يتعرضوا بنفس الشكل بالظبط بعد الـ CSS، بس الأول مفيهوش معنى للمتصفح/screen reader/search engine، والتاني فيه.</p>
+</div>
+</details>
+
+<details class="org org-h2">
+<summary><span class="stars">**</span> ليه الـ semantic HTML مهم <span class="chev">▸</span></summary>
+<div class="body-content">
+<ol>
+<li><strong>Accessibility</strong>: الـ screen readers بتستخدم العناصر الدلالية عشان تدي المستخدمين اللي عندهم إعاقة بصرية طريقة للتنقل السريع بين أجزاء الصفحة.</li>
+<li><strong>SEO</strong>: محركات البحث بتفهم بنية الصفحة أحسن، فبتقدر تحدد المحتوى المهم وتفرقه عن حاجات تانوية.</li>
+<li><strong>قابلية الصيانة</strong>: كود فيه <code class="inline-code">&lt;header&gt;</code>, <code class="inline-code">&lt;main&gt;</code>, <code class="inline-code">&lt;footer&gt;</code> أوضح بكتير من كود مليان <code class="inline-code">&lt;div class="header"&gt;</code>.</li>
+<li><strong>سلوك افتراضي مجاني</strong>: بعض العناصر بتيجي بسلوك مفيد (زي <code class="inline-code">&lt;button&gt;</code> بيبقى قابل للضغط بالـ keyboard تلقائيًا، عكس <code class="inline-code">&lt;div onclick&gt;</code> اللي محتاج تعمله focusable وaccessible يدويًا).</li>
+</ol>
+</div>
+</details>
+
+<details class="org org-h2">
+<summary><span class="stars">**</span> العناصر الدلالية الأساسية للـ layout <span class="chev">▸</span></summary>
+<div class="body-content">
+<pre><code class="language-html">&lt;body&gt;
+    &lt;header&gt;
+        &lt;nav&gt;
+            &lt;ul&gt;
+                &lt;li&gt;&lt;a href="/"&gt;Home&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href="/about"&gt;About&lt;/a&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+        &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;main&gt;
+        &lt;article&gt;
+            &lt;header&gt;
+                &lt;h1&gt;Article Title&lt;/h1&gt;
+                &lt;p&gt;By &lt;address&gt;Ahmed&lt;/address&gt; - &lt;time datetime="2026-08-18"&gt;August 18, 2026&lt;/time&gt;&lt;/p&gt;
+            &lt;/header&gt;
+
+            &lt;section&gt;
+                &lt;h2&gt;Part One&lt;/h2&gt;
+                &lt;p&gt;Content...&lt;/p&gt;
+            &lt;/section&gt;
+
+            &lt;section&gt;
+                &lt;h2&gt;Part Two&lt;/h2&gt;
+                &lt;p&gt;Content...&lt;/p&gt;
+            &lt;/section&gt;
+        &lt;/article&gt;
+
+        &lt;aside&gt;
+            &lt;h2&gt;Related articles&lt;/h2&gt;
+            &lt;ul&gt;&lt;li&gt;&lt;a href="#"&gt;Another article&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+        &lt;/aside&gt;
+    &lt;/main&gt;
+
+    &lt;footer&gt;
+        &lt;p&gt;&amp;copy; 2026 - All rights reserved&lt;/p&gt;
+    &lt;/footer&gt;
+&lt;/body&gt;</code></pre>
+
+<details class="org org-h3">
+<summary><span class="stars">***</span> شرح كل عنصر <span class="chev">▸</span></summary>
+<div class="body-content">
+<div class="term-list">
+<div class="term-item"><div class="term"><code class="inline-code">&lt;header&gt;</code></div><p class="desc">مقدمة لصفحة أو لأي section/article. ممكن يبقى فيه أكتر من header في نفس الصفحة (زي في المثال فوق).</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;nav&gt;</code></div><p class="desc">مجموعة روابط رئيسية للتنقل (مش أي مجموعة روابط - روابط الـ footer مثلًا مش لازم تتحط في nav).</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;main&gt;</code></div><p class="desc">المحتوى الرئيسي والفريد للصفحة. لازم يبقى واحد بس في الصفحة.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;article&gt;</code></div><p class="desc">محتوى مستقل بذاته، ممكن يتاخد ويتنشر لوحده ويفضل له معنى (بوست، خبر، تعليق، منتج).</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;section&gt;</code></div><p class="desc">تجميع منطقي لمحتوى مرتبط، غالبًا بيبقى ليه عنوان (h2 مثلًا).</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;aside&gt;</code></div><p class="desc">محتوى جانبي مش أساسي (sidebar، إعلانات، مقالات ذات صلة).</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;footer&gt;</code></div><p class="desc">خاتمة لصفحة أو section - معلومات تواصل، حقوق نشر، روابط إضافية.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;address&gt;</code></div><p class="desc">معلومات تواصل (بريد، تليفون) - مش بالضرورة عنوان جغرافي بس.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;time datetime="..."&gt;</code></div><p class="desc">تاريخ/وقت بصيغة قابلة للقراءة الآلية (النص جوه الـ tag ممكن يبقى بأي صيغة للعرض).</p></div>
+</div>
+</div>
+</details>
+
+<details class="org org-h3">
+<summary><span class="stars">***</span> section مقابل div: إزاي تقرر <span class="chev">▸</span></summary>
+<div class="body-content">
+<p>سؤال شائع جدًا. القاعدة:</p>
+<ul>
+<li>استخدم <code class="inline-code">&lt;section&gt;</code> لو الجزء ده محتوى ذو معنى بيستحق عنوان خاص بيه، وهيتفهم لوحده كجزء من الـ document outline.</li>
+<li>استخدم <code class="inline-code">&lt;div&gt;</code> لو انت بس محتاج container عشان الـ styling أو الـ JavaScript hooks، ومفيهوش معنى دلالي حقيقي.</li>
+</ul>
+<p>مثال: صفحة فيها tabs للتنقل بين محتوى - كل تاب ده container بصري، مش بالضرورة section. لكن لو عندك صفحة عن منتج فيها "الوصف" و"المواصفات" و"التقييمات" - دول أقسام حقيقية، يبقى <code class="inline-code">&lt;section&gt;</code>.</p>
+</div>
+</details>
+
+</div>
+</details>
+
+<details class="org org-h2">
+<summary><span class="stars">**</span> عناصر دلالية تانية مفيدة <span class="chev">▸</span></summary>
+<div class="body-content">
+<pre><code class="language-html">&lt;figure&gt;
+    &lt;img src="diagram.png" alt="Diagram showing the request lifecycle"&gt;
+    &lt;figcaption&gt;Figure 1: HTTP request lifecycle&lt;/figcaption&gt;
+&lt;/figure&gt;
+
+&lt;details&gt;
+    &lt;summary&gt;Click to show details&lt;/summary&gt;
+    &lt;p&gt;Hidden content revealed on click - no JavaScript needed!&lt;/p&gt;
+&lt;/details&gt;
+
+&lt;dialog open&gt;
+    &lt;p&gt;This is a native HTML popup/modal&lt;/p&gt;
+&lt;/dialog&gt;</code></pre>
+<div class="term-list">
+<div class="term-item"><div class="term"><code class="inline-code">&lt;figure&gt;</code>, <code class="inline-code">&lt;figcaption&gt;</code></div><p class="desc">صورة/رسم/كود مع تعليق توضيحي، الاتنين مرتبطين ببعض دلاليًا.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;details&gt;</code>, <code class="inline-code">&lt;summary&gt;</code></div><p class="desc">accordion/collapsible section جاهز من غير JS - المتصفح بيتعامل مع الفتح والقفل تلقائيًا (زي الأقسام اللي بتقرا فيها دلوقتي بالظبط).</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">&lt;dialog&gt;</code></div><p class="desc">عنصر لعمل modal/popup أصلي، بقى مدعوم كويس في المتصفحات الحديثة.</p></div>
+</div>
+</div>
+</details>
+
+<details class="org org-h2">
+<summary><span class="stars">**</span> ملخص سريع لعناصر النص الدلالية <span class="chev">▸</span></summary>
+<div class="body-content">
+<table>
+<thead><tr><th>Element</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>strong</td><td>strong importance (not just bold)</td></tr>
+<tr><td>em</td><td>stress emphasis (not just italic)</td></tr>
+<tr><td>mark</td><td>highlighting/relevance in context</td></tr>
+<tr><td>time</td><td>machine-readable date/time</td></tr>
+<tr><td>code</td><td>inline code</td></tr>
+<tr><td>cite</td><td>title of a referenced work</td></tr>
+<tr><td>abbr</td><td>abbreviation</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+
+</div>
+</details>
+
+<details class="org org-h1">
+<summary><span class="stars">*</span> Attributes عامة مهمة <span class="chev">▸</span></summary>
+<div class="body-content">
+<div class="term-list">
+<div class="term-item"><div class="term"><code class="inline-code">id="..."</code></div><p class="desc">معرّف فريد للعنصر في الصفحة كلها (متكررش نفس الـ id مرتين). بيتستخدم للـ CSS specificity، الـ JS selectors، وربط label بالـ input.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">class="..."</code></div><p class="desc">تصنيف، ممكن يتكرر على أكتر من عنصر، وعنصر واحد ياخد أكتر من class.</p></div>
+<div class="term-item"><div class="term"><code class="inline-code">data-*</code></div><p class="desc">custom attributes لتخزين بيانات مرتبطة بالعنصر يقدر الـ JS يوصلها بسهولة عن طريق <code class="inline-code">element.dataset.xxx</code>.</p></div>
+</div>
+<pre><code class="language-html">&lt;div id="product-42" class="card featured" data-price="199" data-in-stock="true"&gt;
+    ...
+&lt;/div&gt;</code></pre>
+<div class="term-list">
+<div class="term-item"><div class="term"><code class="inline-code">aria-*</code></div><p class="desc">accessibility attributes (زي aria-label, aria-hidden, aria-expanded) - بتستخدم لما العنصر الدلالي العادي مش كفاية، غالبًا مع عناصر تفاعلية مخصصة (custom components).</p></div>
+</div>
+</div>
+</details>
+
+<details class="org org-h1">
+<summary><span class="stars">*</span> الوسائط المتعددة <span class="chev">▸</span></summary>
+<div class="body-content">
+<pre><code class="language-html">&lt;video src="video.mp4" controls width="600" poster="thumbnail.jpg"&gt;
+    Your browser does not support video.
+&lt;/video&gt;
+
+&lt;audio src="song.mp3" controls&gt;&lt;/audio&gt;
+
+&lt;iframe src="https://example.com" width="600" height="400" loading="lazy"&gt;&lt;/iframe&gt;</code></pre>
+<p><code class="inline-code">&lt;iframe&gt;</code> بيضمن صفحة تانية جوه الصفحة الحالية (خرائط، فيديوهات، إلخ) - له اعتبارات أمنية (زي sandboxing) لازم تاخدها بالك لو بتستخدمه.</p>
+</div>
+</details>
+
+<details class="org org-h1">
+<summary><span class="stars">*</span> أخطاء شائعة و Best Practices <span class="chev">▸</span></summary>
+<div class="body-content">
+<ol>
+<li>متنساش <code class="inline-code">alt</code> في الصور - حتى لو صورة زخرفية بحتة، حط <code class="inline-code">alt=""</code> (أحسن من إنك متحطهاش خالص).</li>
+<li>استخدم عنصر واحد <code class="inline-code">&lt;h1&gt;</code> في الصفحة (في أغلب الحالات).</li>
+<li>متستخدمش جدول للـ layout - استخدم CSS Grid/Flexbox.</li>
+<li>كل <code class="inline-code">&lt;input&gt;</code> لازم يكون ليه <code class="inline-code">&lt;label&gt;</code> مرتبط (عن طريق for و id)، ده أساسي للـ accessibility.</li>
+<li>لو زرار بيعمل حاجة استخدم <code class="inline-code">&lt;button&gt;</code>، لو رابط بيوديك لصفحة تانية استخدم <code class="inline-code">&lt;a&gt;</code>. متستخدمش div onclick بدالهم.</li>
+<li>اتجنب nesting عميق جدًا من الـ div من غير داعي ("divitis").</li>
+<li>استخدم <code class="inline-code">&lt;!DOCTYPE html&gt;</code> دايمًا، ومتنساش <code class="inline-code">lang</code> على الـ <code class="inline-code">&lt;html&gt;</code>.</li>
+</ol>
+</div>
+</details>
+
+<details class="org org-h1">
+<summary><span class="stars">*</span> الخلاصة السريعة للمراجعة <span class="chev">▸</span></summary>
+<div class="body-content">
+<div class="term-list">
+<div class="term-item"><div class="term"><code class="inline-code">HTML</code></div><p class="desc">structure بس، مش logic ولا شكل.</p></div>
+<div class="term-item"><div class="term">head مقابل body</div><p class="desc">الـ head metadata، الـ body المحتوى الظاهر.</p></div>
+<div class="term-item"><div class="term">الفورمز</div><p class="desc">نقطة التقاء الـ frontend بالـ backend - افهم method, enctype, name كويس.</p></div>
+<div class="term-item"><div class="term">Semantic elements</div><p class="desc">بتوصف المعنى مش بس الشكل - استخدمها بدل الـ div لما يكون فيه معنى دلالي حقيقي.</p></div>
+<div class="term-item"><div class="term">Validation</div><p class="desc">client-side = UX بس، server-side = الأمان الحقيقي.</p></div>
+</div>
+</div>
+</details>
+
+</div>
+
+<div class="modeline">
+<span class="modeline-left">-:** <strong>html-review.html</strong>&nbsp;&nbsp;HTML</span>
+<span class="modeline-right"><span id="scroll-pct">0%</span>&nbsp;&nbsp;UTF-8</span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+hljs.highlightAll();
+
+var btn = document.getElementById('toggle-all');
+btn.addEventListener('click', function(){
+  var all = document.querySelectorAll('details.org');
+  var anyClosed = Array.prototype.some.call(all, function(d){ return !d.open; });
+  all.forEach(function(d){ d.open = anyClosed; });
+  btn.textContent = anyClosed ? 'Collapse All ▾' : 'Expand All ▸';
+});
+
+window.addEventListener('scroll', function(){
+  var h = document.documentElement;
+  var max = h.scrollHeight - h.clientHeight;
+  var pct = max > 0 ? Math.round((h.scrollTop / max) * 100) : 0;
+  document.getElementById('scroll-pct').textContent = pct + '%';
+});
+</script>
+</body>
+</html>
