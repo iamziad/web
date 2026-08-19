@@ -884,6 +884,19 @@ structuredClone({
 
 #+RESULTS:
 
+**** Object.create
+
+#+begin_src js :results output
+
+let obj = Object.assign({});
+obj.x = 5;
+
+console.log(obj)
+#+end_src
+
+#+RESULTS:
+: { x: 5 }
+
 *** Object this
 
 **** What is =this=
@@ -1432,3 +1445,322 @@ console.log(typeof new Number(0));
 #+RESULTS:
 : number
 : object
+
+** Number
+
+*** Percession Loss
+
+- الـ =(toFixed(1= بيعمل round لاقرب علامة عشرية ولكن الround ده مش بيكون دقيق عشان الـpercession loss
+
+#+begin_src js :results output
+console.log(1.35.toFixed(1)); // 1.4
+console.log(6.35.toFixed(1)); // 6.3
+
+console.log(1.35.toFixed(20));
+console.log(6.35.toFixed(20));
+#+end_src
+
+#+RESULTS:
+: 1.4
+: 6.3
+: 1.35000000000000008882
+: 6.34999999999999964473
+
+- الافضل عدم استخدامها بالطريقة دي او استخدام:
+
+#+begin_src js :results output
+console.log(Math.round(6.35 * 10) / 10); // 63.5 => 64 => 6.4
+#+end_src
+
+#+RESULTS:
+: 6.4
+: 0.20000000000000001110
+
+- الارقام اللي البسط بتاعها بيتكون من قوي 2 السالبة ارقام اّمنة للاستخدام في الـequality والعمليات الحسابية, لكن اي رقم عشري تاني لازم نتعامل معاه بحذر.
+
+  - =1/2 (2^-1) - 1/4 (2^-2) - 1/8 (2^-3) - 1/16 (2^-4) - 1/32 (2^-5) ....= (امنة)
+
+  - =0.1 - 0.2 - 0.3 - 0.05= (نبذة عن ارقام غير امنة)
+
+** Strings
+
+=at(i)=: بتدعم الارقام السالبة
+
+#+begin_src js :results output
+let str = "Hello, World";
+
+console.log(str.at(-1));
+#+end_src
+
+#+RESULTS:
+: d
+
+
+-----
+
+=substring vs slice=
+
+- الـ =substring= مش بتدعم الارقام السالبة, ولو دخلت الـstart اكبر من الـend هيعكسهم.
+- الـ =slice= بتدعم الارقام السالبة, ولو دخلت الـstart اكبر من الـend هترجع string فاضي
+
+  - =substring=
+    - negative indecies: ❌ (flips to 0)
+    - end > start: ✅ (swaps them)
+
+  - =slice=
+    - negative indecies: ✅
+    - end > start: ❌
+
+#+begin_src js :results output
+let str = "Hello, World";
+
+console.log(str.substring(5, 1)); // "ello"
+console.log(str.slice(5, 1)); // ""
+
+console.log(str.slice(-2, -1)); // "l"
+console.log(str.substring(-2, -1)); // ""
+console.log(str.substring(-2, 2)); // "He"
+#+end_src
+
+#+RESULTS:
+: ello
+:
+: l
+:
+: He
+
+
+-----
+
+(Deprecated)
+
+- الـ =substr= بيدعم الارقام السالبة, والـend بيكون عدد الـcharacters اللي انت عاوز تقصها من الـchar الحالي مش بيكون index.
+
+#+begin_src js :results output
+let s = "Elzero Web School";
+
+console.log(s.substr(-5, 2)); // from c extract 2 chars => extracts "ch"
+
+console.log(s.slice(-5, -3));
+
+function ucFirst(str) {
+    let first = str[0].toUpperCase();
+    return first + str.slice(1);
+}
+#+end_src
+
+#+RESULTS:
+: ch
+: ch
+
+** Array
+:PROPERTIES:
+:ID:       3dc67233-188d-4a1a-b71e-12be973c92f6
+:END:
+
+*** Methods
+
+**** =sort()=
+
+- الـsort بترتب *ابجديا*, فا هي كويسة في ترتيب الحروف لكن مش كويسة في ترتيب الارقام.
+
+#+begin_src js :results output
+let arr = [90, 20, 30, 100, 40, 10, 50, 80, 70, 60];
+
+arr.sort();
+console.log(arr);
+#+end_src
+
+#+RESULTS:
+: [
+:   10, 100, 20, 30, 40,
+:   50,  60, 70, 80, 90
+: ]
+
+
+*compareFn*
+
+- الـcompare function بتاخد عنصرين متجاورين =a, b= وبتقارنهم ببعض بنائا علي رقم:
+  - *سالب*: هيخلي a يجي قبل b.
+  - *موجب*: هيخلي b يجي قبل a.
+  - *0*: هيسيبهم زي ما هما.
+- *[b, a]*: ده الترتيب الحقيقي, الـa علي اليمين والـb علي الشمال.
+
+#+begin_src js :results output
+let arr = [90, 20, 30, 100, 40, 10, 50, 80, 70, 60];
+
+arr.sort((a, b) => -1);
+console.log(arr); // reversed
+
+/////////////////////////////////////////
+
+arr.sort((a, b) => a - b);
+console.log(arr); // numbers sorted numerically - ascending
+
+/////////////////////////////////////////
+
+arr.sort((a, b) => b - a);
+console.log(arr); // numbers sorted numerically - descening
+#+end_src
+
+#+RESULTS:
+#+begin_example
+[
+  60,  70, 80, 50, 10,
+  40, 100, 30, 20, 90
+]
+[
+  10, 20, 30, 40,  50,
+  60, 70, 80, 90, 100
+]
+[
+  100, 90, 80, 70, 60,
+   50, 40, 30, 20, 10
+]
+#+end_example
+
+
+#+begin_src js :results output
+let products = [
+  {name: "laptop", price: 700},
+  {name: "mobile", price: 300},
+  {name: "tv", price: 500},
+]
+
+products.sort((a, b) => a.price - b.price);
+console.log(products);
+#+end_src
+
+#+RESULTS:
+: [
+:   { name: 'mobile', price: 300 },
+:   { name: 'tv', price: 500 },
+:   { name: 'laptop', price: 700 }
+: ]
+
+**** =splice(start, deleteCount, elementsToAddAtStart)=
+
+- الـsplice هي الطريقة الافضل لمسح عنصر من الـarray, لانها بتعمل *shift* و بتعدل الـlength.
+- وكمان بنقدر نضيف عناصر جديدة مكان العناصر اللي اتمسحت.
+
+#+begin_src js :results output
+let arr = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+
+arr.splice(1, 5, 1, 2) // [10, 70, 80, 90, 100] => [10, 1, 2, 70, 80, 90, 100]
+console.log(arr)
+#+end_src
+
+#+RESULTS:
+: [
+:   10,  1,   2, 70,
+:   80, 90, 100
+: ]
+
+**** =newArr concat(arr1, arr2)=
+
+- بتلصق 1-2 arrays في الـcaller array.
+
+#+begin_src js :results output
+let arr = [10, 20, 30, 40, 50];
+let arr2 = [60, 70, 80, 90, 100];
+let arr3 = [110, 120, 130, 140, 150];
+
+let newArr1 = arr.concat(arr2);
+let newArr2 = arr.concat(arr2, arr3);
+
+console.log(newArr1)
+console.log(newArr2)
+#+end_src
+
+#+RESULTS:
+: [
+:   10, 20, 30, 40,  50,
+:   60, 70, 80, 90, 100
+: ]
+: [
+:    10,  20,  30,  40,  50,  60,
+:    70,  80,  90, 100, 110, 120,
+:   130, 140, 150
+: ]
+
+**** =newStr join(separator)=
+
+- الـjoin بتشتغل عكس الـsplit.
+
+#+begin_src js :results output
+let fruits = ["Apple", "Orange", "Peach"]
+
+let strFruits = fruits.join(", ");
+console.log(strFruits);
+#+end_src
+
+#+RESULTS:
+: Apple, Orange, Peach
+
+*** Queue specific methods
+
+
+[[file:images/2026-08-19_19-31-34_screenshot.png]]
+
+*** Of - loop through values
+
+#+begin_src js :results output
+let arr = [ "Apple", "Orange", "Banana", "Peach", "Grapes" ]
+
+for (val of arr)
+  console.log(val);
+#+end_src
+
+#+RESULTS:
+: Apple
+: Orange
+: Banana
+: Peach
+: Grapes
+
+*** In - loop through keys
+
+#+begin_src js :results output
+let arr = [ "Apple", "Orange", "Banana", "Peach", "Grapes" ]
+
+for (val in arr)
+  console.log(arr[val]);
+#+end_src
+
+#+RESULTS:
+: Apple
+: Orange
+: Banana
+: Peach
+: Grapes
+
+*** Truncate with length
+
+#+begin_src js :results output
+let arr = [ "Apple", "Orange", "Banana", "Peach", "Grapes" ]
+
+arr.length = 2;
+console.log(arr);
+#+end_src
+
+#+RESULTS:
+: [ 'Apple', 'Orange' ]
+
+*** Array to primitive
+
+- الـArrays, معندهاش =toPrimitive()= ولا =valueOf=, عندها toString بس, فا لما بتتحط في سياق مع primitives, بتتحول لـstring.
+
+#+begin_src js :results output
+console.log([1] + 1); // "11"
+console.log([11] + 1); // "111"
+console.log([10, 20] + 30) // 10,2030
+console.log([2] * 10); // 20
+console.log([1, 2] * 10); // NaN
+#+end_src
+
+#+RESULTS:
+: 11
+: 111
+: 10,2030
+: 20
+: NaN

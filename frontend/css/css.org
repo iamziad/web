@@ -4,3 +4,131 @@
 :PROPERTIES:
 #+OPTIONS:
 :END:
+
+* Text
+
+** Typefaces
+:PROPERTIES:
+:ID:       f6aecbd4-17c8-4671-b718-a392276779be
+:END:
+
+- Serif: Luxury & Authentic
+- Sans: Straight forward
+- Monospace: Tech
+- Cursive: Hand writing
+- Display: Funny and attension grabbing
+
+#+DOWNLOADED: screenshot @ 2026-08-18 22:42:43
+[[file:images/2026-08-18_22-42-43_screenshot.png]]
+
+** Styling
+
+=font-weight=:
+
+- افضل weight للـ *headings* من 500 - 900, والـ *parahraphs* من 300 - 400
+- الـheading لازم يكون الـweight بتاعه اعلي بشكل ملحوظ عشان يخطف الانظار.
+
+** Spacing
+:PROPERTIES:
+:ID:       0991998e-52ac-426b-818e-8c8e6586906c
+:END:
+
+=text-align=:
+
+- الـtext-align بيشتغل فقط مع الـblock elements لانه بيحرك الـtext داخل الـbox.
+
+  =line-height=:
+
+  - Heading   : <= 1.5
+  - Parahraphs: 1.5 - 2
+
+* Psudo-Classes
+
+=:hover=    : mouse hover
+=:active=    : click moment
+
+# Specific to <a>
+=a:link=    : not yet visited links
+=a:visited= : visited links
+
+* Combinator Selectors
+
+** Descendant selector (Parent/Any Child):
+
+=section p=
+=.article p=
+
+- بيختار اي =p= داخل =section=  او =article.=
+
+#+begin_src html
+<section>
+  <p> text </p> <!-- selected -->
+
+  <div>
+    <p> text </p> <!-- selected -->
+  </div>
+</section>
+#+end_src
+
+** Non-descendant selector (Parent/Direct Child):
+
+=section > p=
+
+- بيختار اي =p= يكون ابن مباشر للـ =section= مش حفيد داخل ابن.
+
+#+begin_src html
+<section>
+  <p> text </p> <!-- selected -->
+
+  <div>
+    <p> text </p> <!-- not selected -->
+    <a> text </a> <!-- not selected -->
+  </div>
+</section>
+#+end_src
+
+** Adjacent sibling selector (Parent => Child => Direct Sibling):
+
+=p + a=
+
+- بيختار اول =a= جاي بعد =p= *في نفس الـparent*.
+
+#+begin_src html
+<section>
+  <p> text </p>
+
+  <div>
+    <p> text </p>
+    <a> text </a> <!-- selected -->
+    <a> text </a> <!-- not selected -->
+  </div>
+
+  <div>
+    <p> text </p>
+    <a> text </a> <!-- selected -->
+  </div>
+</section>
+#+end_src
+
+** General sibling selector (Parent => Child => Any Sibling):
+
+=p ~ a=
+
+- بيختار كل =a= جاي بعد =p= *في نفس الـparent*.
+
+#+begin_src html
+<section>
+  <p> text </p>
+
+  <div>
+    <p> text </p>
+    <a> text </a> <!-- selected -->
+    <a> text </a> <!-- selected -->
+  </div>
+
+  <div>
+    <p> text </p>
+    <a> text </a> <!-- selected -->
+  </div>
+</section>
+#+end_src

@@ -1,0 +1,8 @@
+body {
+  background-color: #282828;
+  color: #ebdbb2;
+}
+
+p {
+  text-decoration: underline dotted #ff0000;
+}
