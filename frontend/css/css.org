@@ -2,7 +2,7 @@
 #+AUTHOR: Ziad Ahmed
 #+DATE: Aug 18 2026
 :PROPERTIES:
-#+OPTIONS:
+#+STARTUP: overview
 :END:
 
 * Text
@@ -70,7 +70,7 @@
 </section>
 #+end_src
 
-** Non-descendant selector (Parent/Direct Child):
+** Non-descendant selector (Parent/Any Direct Child):
 
 =section > p=
 

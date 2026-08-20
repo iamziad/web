@@ -1764,3 +1764,382 @@ console.log([1, 2] * 10); // NaN
 : 10,2030
 : 20
 : NaN
+
+*** Array.from
+
+- الـArray.from بتاخد *iterable* او *array-like* وبترجع array حقيقية.
+- لو دخلت اي حاجة مش iterable ومش array-like هيرجع array فاضية [].
+
+#+begin_src js :results output
+let object = {
+  name: "ziad",
+  age: 24,
+}
+
+let arrayLike = {
+  length: 10,
+}
+
+let arrFromIterable = Array.from("ziad");
+let arrFromArrayLike = Array.from(arrayLike);
+let arrFromNonIterable1 = Array.from(object);
+let arrFromNonIterable2 = Array.from(123);
+
+console.log(arrFromIterable);
+console.log(arrFromArrayLike);
+console.log(arrFromNonIterable1); // []
+console.log(arrFromNonIterable2); // []
+#+end_src
+
+#+RESULTS:
+#+begin_example
+[ 'z', 'i', 'a', 'd' ]
+[
+  undefined, undefined,
+  undefined, undefined,
+  undefined, undefined,
+  undefined, undefined,
+  undefined, undefined
+]
+[]
+[]
+#+end_example
+
+**** Map function
+
+الـArray.from كمان بتاخد higher order function بتطبق شغل علي العناصر قبل ما الـarray الجديدة ترجع.
+
+#+begin_src js :results output
+let arr = Array.from({ length: 10 }, (el, i) => el = i + 1);
+
+console.log(arr);
+#+end_src
+
+
+*** Higher order functions
+
+**** Map
+
+=map(function(element, index, arr) {}, this)=
+- arr: same array
+- this: usefull when using map inside objects
+
+- الـmap بترجع array جديدة.
+
+#+begin_src js :results output
+let nums = [1, 2, 3, 4, 5, 6];
+
+let doubleNums = nums.map((el, i, arr) => el * 2);
+
+console.log(doubleNums);
+#+end_src
+
+#+RESULTS:
+: [ 2, 4, 6, 8, 10, 12 ]
+
+***** this
+
+- الـmap بتاخد الـcallback وتنادي عليها كا function منفصلة زي كدا =callback()= بدون اي سياق.
+- فا لو بتستخدم الـmap داخل object وبعتلها callback function بتستخدم الـthis جواها, فا الـthis هتكون بـwindow/undefined لان الـcallback هتشتغل بشكل منفصل عن الـobject.
+
+#+begin_src js :results output
+const calculator = {
+  factor: 2,
+  multiply(numbers) {
+    return numbers.map(function (num) {
+      // هنا this مش شايفة calculator!
+      return num * this.factor; // Error: Cannot read property 'factor' of undefined
+    });
+  },
+};
+
+let nums = [1, 2, 3];
+let newNums = calculator.multiply(nums);
+console.log(newNums)
+#+end_src
+
+#+RESULTS:
+: [ NaN, NaN, NaN ]
+
+
+- حل الموضوع ده اننا, نباصي الـthis كا parameter عشان نحدد السياق بتاع الـobject.
+
+#+begin_src js :results output
+const calculator = {
+  factor: 2,
+  multiply(numbers) {
+    return numbers.map(function (num) {
+      // هنا this مش شايفة calculator!
+      return num * this.factor; // Error: Cannot read property 'factor' of undefined
+    }, this);
+  },
+};
+
+let nums = [1, 2, 3];
+let newNums = calculator.multiply(nums);
+console.log(newNums)
+#+end_src
+
+#+RESULTS:
+: [ 2, 4, 6 ]
+
+- او ممكن في الـarrow function منحتاجش نبعتها, لان الـthis هيشاور علي الـouter scope اللي هو الـobject, *اللي هو المكان اللي اتكتبت فيه*.
+
+#+begin_src js :results output
+const calculator = {
+  factor: 2,
+  multiply(numbers) {
+    return numbers.map((num) => num * this.factor)
+  },
+};
+
+let nums = [1, 2, 3];
+let newNums = calculator.multiply(nums);
+console.log(newNums)
+#+end_src
+
+#+RESULTS:
+: [ 2, 4, 6 ]
+
+**** Filter
+
+- الـfilter بيرجع array جديدة
+- بيشتغل زي الـmap, لو قيمة الـexpression بـ *true* هيرجع الـelement, لو بـ *false* مش هيرجع في الـarray الجديدة.
+
+#+begin_src js :results output
+let nums = [1, 2, 3, 4, 5, 6];
+
+let evenNums = nums.filter((el) => el % 2 == 0);
+console.log(evenNums);
+#+end_src
+
+#+RESULTS:
+: [ 2, 4, 6 ]
+
+**** Reduce
+
+=reduce(function(acc, current, index, arr) {}, initialValue)=
+
+- الـacc بيساوي الـinitial value او اول element.
+
+#+begin_src js :results output
+let nums = [10, 20, 15, 30];
+
+let addition = nums.reduce((acc, curr) => acc + curr);
+let mul = nums.reduce((acc, curr) => acc * curr);
+let wastedMul = nums.reduce((acc, curr) => acc * curr, 0);
+
+console.log(addition);
+console.log(mul);
+console.log(wastedMul);
+#+end_src
+
+#+RESULTS:
+: 75
+: 90000
+: 0
+
+**** ForEach
+
+=forEach(function(el, index, arr){}, this) -> undefined=
+
+- الـforEach هي شبه الـmap بس بتعمل side effect مش بترجع array جديدة.
+- بتلف علي كل عنصر في الـarray وتنفذ عليه كود معين.
+
+- الـforEach مش بتعمل break او continue فا مينفعش نوقف او نعمل skip عند اي شرط معين زي الـfor loop العادية. هي هتلف علي كل العناصر بدون توقف ومش بتستني اي async functions حتي.
+
+#+begin_src js :results output
+let names = ["Ziad", "Ahmed", "Ali"];
+
+names.forEach((name, i) => console.log(`${i + 1} - Hello, ${name}`));
+#+end_src
+
+#+RESULTS:
+: 1 - Hello, Ziad
+: 2 - Hello, Ahmed
+: 3 - Hello, Ali
+
+** Iterable
+:PROPERTIES:
+:ID:       a6ee900b-d771-4b8b-80da-19834ba4c14d
+:END:
+
+- الـiterable هو اي object قابل اننا نـloop علي الـvalues بتاعته بشكل مباشر, او من الاخر ينفع نـloop عليه باستخدام =for..of=.
+- الـiterable هو اي object عنده =Symbol.Iterator=.
+- الـ =Symbol.Iterator= هو protocol بيحدد للـ =for..of= طريقة الـiteration علي الـobject ده.
+
+- الـarray والـstring عندهم =Symbol.iterator= مبني بشكل افتراضي.
+
+#+begin_src js :results output
+console.log(typeof "str"[Symbol.iterator]); // iterable
+console.log(typeof [][Symbol.iterator]);    // iterable
+console.log(typeof 123[Symbol.iterator]);   // iterable
+console.log(typeof {}[Symbol.iterator]);    // iterable
+#+end_src
+
+#+RESULTS:
+: function
+: function
+: undefined
+: undefined
+
+- الـ =Symbol.iterator= بترجع object الـ =next method= ودي method بترجع object تاني جواه:
+  - value: قيمة العنصر التالي.
+  - done: هل عدينا علي كل العناصر ولا لا؟
+
+[[file:images/2026-08-20_03-01-17_screenshot.png]]
+
+
+#+begin_src js :results output
+let str = "Ziad"
+let ite = str[Symbol.iterator]();
+
+console.log(ite.next());
+console.log(ite.next());
+console.log(ite.next());
+console.log(ite.next());
+console.log(ite.next()); // we have gone through all elements
+#+end_src
+
+#+RESULTS:
+: { value: 'Z', done: false }
+: { value: 'i', done: false }
+: { value: 'a', done: false }
+: { value: 'd', done: false }
+: { value: undefined, done: true }
+
+
+- الـ =for..of= كل اللي عليها انها بتنادي الـ[Symbol.iterator] فا بترجع object فيه الـnext method
+- وبعد كدا بتاندي الـnext method وترجعلك الـvalue.
+
+#+begin_src js :results output
+let str = "Ziad";
+
+for (let char of str) { // "char" is str[Symbol.iterator]().next().value
+  console.log(char);
+}
+#+end_src
+
+#+RESULTS:
+: Z
+: i
+: a
+: d
+
+*** Custom Iterator
+
+- كده الكود ده iterable لانه بيعمل implement لـ =Symbol.iterator= وممكن نـloop عليه زي الـarrays.
+
+#+begin_src js :results output
+const obj = {
+  name: "ziad",
+  age: 24,
+  country: "Egypt",
+  favSkill: "javascript",
+  [Symbol.iterator]() {
+    let step = 0;
+    let props = Object.keys(this);
+
+    return {
+      next() {
+        return {
+          value: props[step],
+          done: step++ == props.length,
+        }
+      }
+    }
+  }
+}
+
+
+for (let prop of obj) {
+  console.log(prop);
+}
+#+end_src
+
+- ممكن نخلي الـobject يكون هو نفسه الـiterable ونحط الـnext فيه مباشرة.
+- عيب الطريقة اننا مش بنقدر نـloop علي نفس الـobject اكتر من مرة في نفس الوقت, عشان الـiteration satate هيحصل عليها race condition.
+
+#+begin_src js :results output
+let range = {
+  from: 0,
+  to: 4,
+
+  setRange(from, to) {
+    this.from = from;
+    this.to = to;
+  },
+
+  [Symbol.iterator]() {
+    this.current = this.from;
+    return this;
+  },
+
+  next() {
+    return {
+      value: this.current,
+      done: this.current++ == this.to + 1,
+    }
+  }
+}
+
+range.setRange(1, 5)
+
+for (let n of range) {
+  console.log(n);
+}
+#+end_src
+
+#+RESULTS:
+: 1
+: 2
+: 3
+: 4
+: 5
+
+*** Iterable vs Array-like
+
+- الـiterable هو اي object بيعمل implement لـ =Symbol.iterator=.
+- الـarray-like هو اي object عنده indexes و length prop.
+
+- مش اي iterable بيكون array-like, ومش اي array-like بيكون iterable.
+  - مثلا الـobject ده array-like بس مش iterable.
+
+#+begin_src js
+let arrayLike = {
+  0: "Hello",
+  1: "World",
+  length: 2,
+}
+#+end_src
+
+** Map
+
+- الـkey ممكن يكون اي حاجة حتي لو map تانية, فا مفيش type conversion.
+- الـmap بتكون iterable by default وممكن نـloop عليها مباشرة بـfor..of, وعندها size property جاهزة.
+- الـmap بتحافظ علي الـassign order بنسبة 100%, عكس الـobject اللي ممكن يدي اولوية للـinteger-keys عن الباقي.
+- الـmap عندها forEach زي الـarray.
+
+#+begin_src js :results output
+let myMap = new Map([
+  ["name", "ziad"],
+  ["age", 23],
+]);
+
+console.log("size", myMap.size); // 2
+
+for (let [key, value] of myMap) {
+  console.log(key, value);
+}
+
+myMap.forEach((value, key, map) => console.log(`${key} : ${value}`));
+#+end_src
+
+#+RESULTS:
+: size 2
+
+: name ziad
+: age 23
+
+: name : ziad
+: age : 23
