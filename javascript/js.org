@@ -1815,7 +1815,6 @@ let arr = Array.from({ length: 10 }, (el, i) => el = i + 1);
 console.log(arr);
 #+end_src
 
-
 *** Higher order functions
 
 **** Map
@@ -2116,6 +2115,7 @@ let arrayLike = {
 ** Map
 
 - الـkey ممكن يكون اي حاجة حتي لو map تانية, فا مفيش type conversion.
+- الـmap اسرع من الـobject والـprototype بتاعها اخف.
 - الـmap بتكون iterable by default وممكن نـloop عليها مباشرة بـfor..of, وعندها size property جاهزة.
 - الـmap بتحافظ علي الـassign order بنسبة 100%, عكس الـobject اللي ممكن يدي اولوية للـinteger-keys عن الباقي.
 - الـmap عندها forEach زي الـarray.
@@ -2143,3 +2143,540 @@ myMap.forEach((value, key, map) => console.log(`${key} : ${value}`));
 
 : name : ziad
 : age : 23
+
+*** Object to Map and vise-versa
+
+*Object to Map*
+
+- بما ان الـMap ممكن نعملها initialize من خلال entries فا ممكن نحول من object لـMap من خلال الـ =Object.entries=
+
+#+begin_src js :results output
+const obj = {
+  name: "ziad",
+  age: 23,
+  isAdmin: true,
+};
+
+let myMap = new Map(Object.entries(obj));
+
+console.log(myMap);
+#+end_src
+
+#+RESULTS:
+: Map(3) { 'name' => 'ziad', 'age' => 23, 'isAdmin' => true }
+
+*Map to Object*
+
+#+begin_src js :results output
+const obj = {
+  name: "ziad",
+  age: 23,
+  isAdmin: true,
+};
+
+let myMap = new Map(Object.entries(obj));
+
+// let myObj = Object.fromEntries(myMap.entries());
+let myObj = Object.fromEntries(myMap); // can ommit entries() because it accepts iterable
+
+console.log(myObj);
+#+end_src
+
+#+RESULTS:
+: { name: 'ziad', age: 23, isAdmin: true }
+
+** Set
+
+- الـset هي مجموعة من القيم بدون keys او indecies, فا مفيش اي طريقة مباشرة نوصل بيها لعنصر معين, ولكن البحث فيها باستخدام =has= سريع جدا (O(1
+- اكبر ميزة فيها انها بتخزن unique values بس وبتشيل اي قيم متكررة.
+- الـset قريبة جدا من الـMap وعندها prototype شبيه.
+
+- الـcallback في forEach بتستقبل الـvalue مرتين, وده عشان تبقي compatible مع الـarray و الـmap من غير ما يعملولها forEach function مخصوصة ليها.
+
+#+begin_src js :results output
+const mySet = new Set([1, 2, 3, 3, 2, 4, 5, 5]);
+
+console.log(mySet);
+console.log(mySet.size);
+console.log(mySet.has(2));
+console.log(mySet.delete(2));
+
+mySet.forEach((value, valueAgain, set) => {
+  console.log(value);
+});
+#+end_src
+
+#+RESULTS:
+: Set(5) { 1, 2, 3, 4, 5 }
+: 5
+: true
+: true
+: 1
+: 3
+: 4
+: 5
+
+- لو عاوزين نوصل لعنصر معين بنضطر نحولها لـarray.
+
+#+begin_src js :results output
+const mySet = new Set([1, 2, 3, 3, 2, 4, 5, 5]);
+
+let arr = [...mySet]; // let arr = Array.from(mySet);
+console.log(arr[0]);
+#+end_src
+
+#+RESULTS:
+: 1
+
+** WeakMap - WeakSet
+
+*** WeakMap
+
+- لو خزنت اي object في object تاني, فا انت بتخزن reference جديد مش نفس الـreference.
+- ولو الـreference الاصلي اتمسح, الـobject هيفضل متخزن في الـmemory مش هيتمسح من الـgarbage collector.
+
+  - لكن الـWeakMap بتشتغل عكس كدا لانها بتخزن الـobjects التانية بـweak reference, ولو الـreference الاصلي اتمسح, الـgarbage collector هيعتبر الـobject انه Unreachable وهيمسحوا من الـmemory حتي لو لسا الـweakmap ماسكة reference عليه.
+
+  - الـ *key* في الـWeakMap لازم يكون object فقط, مينفعش يكون primitive.
+
+  - الـWeakMap بتستخدم لما نكون عاوزين نخزن objects هتستخدم لفترة قصيرة وبعد كدا مش عاوزينها تاني.
+
+
+#+begin_src js :results output
+let ziad = { name: "ziad" };
+
+const arr = [ziad];
+const obj = { ziad };
+const map = new Map([[ziad, "me"]]);
+
+ziad = null;
+
+console.log(arr); // ziad still exist
+console.log(obj); // ziad still exist
+console.log(map); // ziad still exist
+#+end_src
+
+#+begin_src js :results output
+let ziad = { name: "ziad" };
+
+const weakMap = new WeakMap([[ziad, "me"]]); // weak reference, will be garbage collected.
+
+ziad = null;
+#+end_src
+
+*** WeakSet
+
+- الـWeakSet نفس الفكرة بالظبط, وطبعا مينفعش نخزن فيها غير objects بس.
+
+#+begin_src js :results output
+let visitedSet = new WeakSet();
+
+let john = { name: "John" };
+let pete = { name: "Pete" };
+let mary = { name: "Mary" };
+
+visitedSet.add(john); // John visited us
+visitedSet.add(pete); // Then Pete
+visitedSet.add(john); // John again
+
+// visitedSet has 2 users now
+
+// check if John visited?
+alert(visitedSet.has(john)); // true
+
+// check if Mary visited?
+alert(visitedSet.has(mary)); // false
+
+john = null;
+
+// visitedSet will be cleaned automatically
+#+end_src
+
+** JSON
+
+*** stringify
+
+- بتحول اي object, arr, primitive, null لـJSON.
+- مش بتدعم الـsets, map, undefined, circular references
+
+- الـstringify بتستقبل callback function اسمها replacer, بتخلينا نعدل في key معين او نتجاهله, وبتشتغل علي الـnested objects برضو.
+- وبتستقبل الـspace وده حجم الـindentation.
+
+#+begin_src js :results output
+const obj1 = {
+  data: "info"
+}
+
+const obj2 = {
+  data: "info"
+}
+
+obj1.anotherObj = obj2;
+obj2.anotherObj = obj1;
+
+let json = JSON.stringify(obj1, (key, value) => {
+  if (key == "anotherObj")
+    return undefined
+  return value;
+}, 4)
+
+console.log(json);
+#+end_src
+
+#+RESULTS:
+: {
+:     "data": "info"
+: }
+
+*** parse
+
+- الـparse بترجع الـJSON لـjavascript object تاني, وبتاخد برضو callback function اسمها الـreviver وبرضو بتخلينا نعدل في الـkeys.
+
+#+begin_src js :results output
+let meetup = {
+  title: "conference",
+  location: "cairo",
+  date: new Date("2026-09-01T17:30:00.000Z"),
+}
+
+meetup = JSON.stringify(meetup, null, 2);
+
+meetup = JSON.parse(meetup, (key, value) => {
+  if (key == "date")
+    return new Date("2026-09-01T17:30:00.000Z");
+  return value
+});
+
+console.log(meetup)
+#+end_src
+
+#+RESULTS:
+: {
+:   title: 'conference',
+:   location: 'cairo',
+:   date: 2026-09-01T17:30:00.000Z
+: }
+
+** Closure
+
+*** What is Closure
+
+- الـClosure او اي function فاكرة المتغيرات بتاعت البيئة اللي اتكريتت فيها, وبتقدر توصلها في اي وقت وفي اي مكان تاني.
+
+*** Lexical Environment
+
+- اي function بتتعمل, بيكون عندها object اسمه الـLexical Environment متخزن فيه كل المتغيرات المحلية بتاعت الـfunction دي.
+- وبيكون كمان متخزن فيه reference للـLexical Environment بتاع الـouter function.
+
+- يعني المتغيرات المحلية بتاعت الـfunction مش بتتخزن في الـstack frame نفسه, لا الـstack frame بيكون عنده reference للـlexical environment دي.
+
+- فا كدا بقا عندنا سلسلة ممتدة لحد الـwindow/global, يعني كل function بيبقي عندها access علي جميع الـouter scopes اللي كانت محاطة بيها وقت الانشاء.
+
+*** Examples
+
+- هنا double و triple قدروا يوصلوا للـ *factor* بتاع الـouter function بالرغم ان الـmultiply خلصت اصلا وعملت return.
+
+#+begin_src js :results output
+function multiply(factor) {
+  return function (number) {
+    return number * factor;
+  };
+}
+
+let double = multiply(2);
+let triple = multiply(3);
+
+console.log(double(5)); // 10
+console.log(triple(3)); // 9
+#+end_src
+
+
+- هنا الـClosure بيخلينا نعمل encapsulation.
+
+#+begin_src js :results output
+function createWallet(initialBalance) {
+  let balance = initialBalance; // private
+
+  return {
+    deposit(amount) {
+      balance += amount;
+      return balance;
+    },
+    withDraw(amount) {
+      if (amount > balance)
+        return "You don't have enough balance.";
+      balance -= amount;
+      return balance;
+    },
+    returnBalance() {
+      return balance;
+    }
+  }
+}
+
+let myWallet = createWallet(100);
+
+let balance = myWallet.deposit(50);
+console.log(balance);
+
+balance = myWallet.withDraw(150);
+console.log(balance);
+#+end_src
+
+#+RESULTS:
+: 150
+: 0
+
+*** Garbage Collection
+
+- سلسلة الـlexical environments اللي بتمتد من اخر function في السلسة لحد الـwindow مش هتتمسح من الـmemory, لحد ما تبقي *Unreachable* عن طريق اننا نمسح اخر function في السلسة.
+
+#+begin_src js
+let myWallet = createWallet(100);
+let myWalletToo = myWallet;
+
+myWallet = null;
+myWalletToo = null; // Now all lexical enviroment objects are released.
+#+end_src
+
+
+- الـV8 Engine ممكن يمسح variable من الـLexical Environment بتاع الـparent لو الـchild مش بيستخدمه, عشان يخفف حجم الـobject في الـmemory وده اسمه Dead code elemenation.
+
+- او ممكن يمسح الـObject كله لو الـchild مش بيستخدم اي حاجة منه.
+
+** Global Object
+
+- الـglobal object هو الـobject الرئيسي اللي بيكون فيه variables و functions متاحة في اي مكان.
+- في الـbrowser اسمه الـwindow, وفي node اسمخ global.
+- وفي متغير اسمه =globalThis= بيطبعلك الـglobal object حسب البيئة اللي انت فيها.
+
+#+begin_src js :results output
+globalThis.user = {
+  name: "ziad",
+  age: 24,
+}
+
+console.log(globalThis);
+console.log(globalThis.user);
+#+end_src
+
+  #+RESULTS:
+  #+begin_example
+  <ref *1> Object [global] {
+    global: [Circular *1],
+    clearImmediate: [Function: clearImmediate],
+    setImmediate: [Function: setImmediate] {
+      Symbol(nodejs.util.promisify.custom): [Getter]
+    },
+    clearInterval: [Function: clearInterval],
+    clearTimeout: [Function: clearTimeout],
+    setInterval: [Function: setInterval],
+    setTimeout: [Function: setTimeout] {
+      Symbol(nodejs.util.promisify.custom): [Getter]
+    },
+    queueMicrotask: [Function: queueMicrotask],
+    structuredClone: [Function: structuredClone],
+    atob: [Function: atob],
+    btoa: [Function: btoa],
+    performance: [Getter/Setter],
+    fetch: [Function: fetch],
+    crypto: [Getter],
+    navigator: [Getter],
+    user: { name: 'ziad', age: 24 }
+  }
+  { name: 'ziad', age: 24 }
+  #+end_example
+
+  - ممكن نستخدمه عشان نعرف ايه اللي مش مدعوم ونكمله بـpolyfills
+
+#+begin_src js
+if (!globalThis.Promise)
+  console.log("This is very old browser");
+else
+  globalThis.Promise = ...
+#+end_src
+
+** NFE
+
+- الـNamed function expression بيخلينا ندي اسم داخلي للـfunction.
+
+- اشهر استخدام ليها لما تكون عاوز تنادي الـfunction داخل نفسها بس بدون ما نعتمد علي الـreference الخارجي لانه ممكن يبقي يتمسح.
+
+#+begin_src js :results output
+let factorial = function(n) {
+  if (n <= 1) return 1;
+  return n * factorial(n - 1);
+};
+
+let math = factorial;
+factorial = null;
+
+console.log(math(5)); // Error: factorial is not a function
+#+end_src
+
+
+#+begin_src js :results output
+let factorial = function calc(n) {
+  if (n <= 1) return 1;
+  return n * calc(n - 1);
+};
+
+let math = factorial;
+factorial = null;
+
+console.log(math(5));
+#+end_src
+
+#+RESULTS:
+: 120
+
+** setTimeout - setInterval
+
+*** =id setTimeout(handler, ms, ...args)=
+
+#+begin_src js :results output
+const btn = document.querySelector("#btn");
+
+function sayHello(user) {
+  console.log("Hello", user);
+}
+
+const id = setTimeout(sayHello, 3000, "ziad");
+
+btn.addEventListener("click", () => {
+  clearTimeout(id);
+  console.log(id, "stopped");
+});
+#+end_src
+
+*** =id setInterval(handler, ms, ...args)=
+
+#+begin_src js
+const btn = document.querySelector("#btn");
+
+function sayHello(user) {
+  console.log("Hello", user);
+}
+
+const id = setInterval(sayHello, 2000, "ziad");
+
+btn.addEventListener("click", () => {
+  clearInterval(id);
+  console.log("Stopped", id);
+});
+#+end_src
+
+** Decorator Pattern
+
+- الـdecorator هي function بتغلف function تانية عشان تضيفلها مميزات اضافية بدون تعديل الـfunction الاصلية.
+- الكود بيكون اسهل في الصيانة عشان الـfunction الاصلية بتعمل شغلها فقط, والمميزات الاضافية بتكون وظيفة function تانية (single responsibility).
+- كمان الـdecorator ممكن يشتغل مع اي دالة (reusibility)
+
+#+begin_src js :results output
+function slow(x) {
+  // there can be a heavy CPU-intensive job here
+  console.log(`Called with ${x}`);
+  return x;
+}
+
+function cachingDecorator(func) {
+  let cache = new Map();
+
+  return function (x) {
+    if (cache.has(x)) {
+      console.log("x exist in cache");
+      return cache.get(x);
+    }
+
+    let res = func(x);
+    cache.set(x, res);
+    return res;
+  };
+}
+
+const cachedSlow = cachingDecorator(slow);
+
+cachedSlow(3);
+cachedSlow(3);
+cachedSlow(3);
+#+end_src
+
+#+RESULTS:
+: Called with 3
+: x exist in cache
+: x exist in cache
+
+** Call, Apply, Bind - Manual this
+
+=call/apply(this, ...args)=
+
+- الـcall, apply و bind بيسمحولنا نغير سياق الـ =this= بشكل يدوي.
+- الـcall بتاخد list من الـargs, انما apply بتاعت array.
+
+- هنا print و set بقوا خارج سياق الـobject, والـthis في اي function بتكون يا window او undefined
+- بنعرف كل واحدة فيهم ان الـthis اللي جواهم بتعود علي object معين, طبعا ممكن object تاني خالص يستفيد من حركة زي دي طالما البنية بتاعته قريبة من الـ =user=.
+
+#+begin_src js :results output
+ const user = {
+  name: null,
+  age: null,
+  set(name, age) {
+    this.name = name;
+    this.age = age;
+  },
+  print() {
+    console.log(this.name, this.age);
+  },
+};
+
+const student = {
+  name: null,
+  age: null,
+};
+
+const set = user.set;
+const print = user.print;
+
+set.call(student, "ziad", 24);
+print.call(student);
+#+end_src
+
+#+RESULTS:
+: ziad 24
+
+
+=bind(this, ...args)=
+
+- الـ =bind= بتعمل bind لكن مش بتنادي الـfunction, بترجع function جديدة bounded بالـthis الجديد.
+
+#+begin_src js :results output
+const user = {
+  name: null,
+  age: null,
+  set(name, age) {
+    this.name = name;
+    this.age = age;
+  },
+  print() {
+    console.log(this.name, this.age);
+  },
+};
+
+const student = {
+  name: null,
+  age: null,
+};
+
+const set = user.set;
+const print = user.print;
+
+const boundSet = set.bind(student, "ziad", 24);
+boundSet();
+
+const boundPrint = print.bind(student);
+boundPrint();
+#+end_src
+
+#+RESULTS:
+: ziad 24
+: { name: 'ziad', age: 24 }

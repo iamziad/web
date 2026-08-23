@@ -1,11 +1,10 @@
 export default [
   {
-    files: ["**/*.js"],
+    files: ["**/*.{js,ts}"],
     rules: {
       "no-const-assign": "error",
       semi: ["error", "always"],
-      quotes: ["error", "single"],
-      eqeqeq: "error",
+      quotes: ["error", "double"],
     },
   },
 ];

@@ -132,3 +132,64 @@
   </div>
 </section>
 #+end_src
+* Specificity
+
+#+begin_src css
+div {}                            /*0 0 0 0 1*/
+.class {}                         /*0 0 0 1 0*/
+div.class {}                      /*0 0 0 1 1*/
+[data-type=value] {}              /*0 0 0 1 0*/
+div[data-type=value] {}           /*0 0 0 1 1*/
+#id {}                            /*0 0 1 0 0*/
+<div style="color: red"> </div>   /*0 1 0 0 0*/
+.class { color: red !important }  /*1 0 0 1 0*/
+#+end_src
+* Pseudo Elements
+:PROPERTIES:
+:ID:       f5540ba0-799e-4550-9f97-ea4b12da1946
+:END:
+
+[[file:images/2026-08-21_23-52-09_screenshot.png]]
+#+begin_src css
+h1::after {
+  content: ".";
+}
+
+h1::first-letter {
+  color: red;
+}
+
+h1::first-line {
+  background: #444;
+}
+#+end_src
+* Box Sizing
+:PROPERTIES:
+:ID:       ff7c923a-cb0b-4c38-bf05-062fff7618a4
+:END:
+
+- الـwidth بتاع اي element بيكون مجموع =width + border-inline + padding-inline= , يعني الـwidth مش هو الـlimit.
+- الـwidth بيكون عرض الـcontent نفسه, لكن الـbox model بيضيف مساحة زيادة
+- ونفس الكلام للـheigth برضو.
+
+  #+DOWNLOADED: screenshot @ 2026-08-22 23:48:35
+  [[file:images/2026-08-22_23-48-35_screenshot.png]]
+
+#+begin_src css
+.box {
+  width: 400px;
+  height: 200px;
+  padding-inline: 20px;
+  background-color: plum;
+  border: #444 dashed 5px;
+}
+#+end_src
+
+- الـ *box-sizing* هي property بتتحكم في الطريقة اللي هيتم بيها حساب الـwidth و الـheight بتاع اي element.
+
+- الـbehavior الطبيعي هو =content-box=, وده بيضيف مساحة الـbox-model للـcontent زي فوق.
+
+- الـ =border-box= بيخلي حجم الـbox كله يبقي 400x200 بالظبط, وبيجي علي حساب الـcontent.
+
+  #+DOWNLOADED: screenshot @ 2026-08-23 08:47:08
+  [[file:images/2026-08-23_08-47-08_screenshot.png]]
