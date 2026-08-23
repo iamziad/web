@@ -59,7 +59,6 @@ const calculator = {
   factor: 2,
   multiply(numbers) {
     return numbers.map(function (num) {
-      // هنا this مش شايفة calculator!
       return num * this.factor; // Error: Cannot read property 'factor' of undefined
     });
   },

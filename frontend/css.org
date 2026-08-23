@@ -193,3 +193,19 @@ h1::first-line {
 
   #+DOWNLOADED: screenshot @ 2026-08-23 08:47:08
   [[file:images/2026-08-23_08-47-08_screenshot.png]]
+* Display
+:PROPERTIES:
+:ID:       f8618c26-1410-4d2c-9eee-69f0b67be36d
+:END:
+
+- الـblock بينطبق عليه كل قواعد الـbox model
+- الـinline مش بينطبق عليه width و heigth, والـpadding, margin, border بيزقوا العناصر بشكل horizontal فقط.
+
+  [[file:images/2026-08-23_18-24-40_screenshot.png]]
+
+- الـinline-block بيخلي العنصر ينطبق عليه كل قواعد box model زي الـblock وفي نفس الوقت يبفضل علي نفس السطر زي الـinline.
+
+[[file:images/2026-08-23_18-27-47_screenshot.png]]
+
+
+- الـreplaced inline elements زي معظم عناصر الـform او الـimg/iframe/video, والعناصر دي بتكون inline-block بشكل افتراضي.
