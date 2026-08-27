@@ -19,8 +19,19 @@ Poppins
 
  */
 
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
 body {
   font-family: "Poppins", sans-serif;
+}
+
+.container {
+  width: 1200px;
+  margin-inline: 0;
 }
 
 h1,
@@ -34,10 +45,15 @@ h3 {
 
 p,
 a {
+  display: inline-block;
   font-weight: 400;
   line-height: 1.5;
   font-family: "Popins", sans-serif;
   color: #495057;
+}
+
+span {
+  display: inline-block;
 }
 
 h1 {
@@ -100,6 +116,8 @@ ul {
 
 .btn-primary:link,
 .btn-primary:visited {
+  padding: 10px;
+  border-radius: 3px;
   color: #ffffff;
   background-color: #339af0;
 }
@@ -112,6 +130,8 @@ ul {
 
 .btn-secondary:link,
 .btn-secondary:visited {
+  padding: 10px;
+  border-radius: 3px;
   color: #ffffff;
   background-color: #9775fa;
 }
@@ -123,6 +143,8 @@ ul {
 }
 
 .highlight {
+  padding: 8px;
+  border-radius: 4px;
   color: #ffffff;
 }
 
@@ -138,6 +160,10 @@ ul {
   background-color: #ff922b;
 }
 
+.feature-headings {
+  margin-bottom: 20px;
+}
+
 /* CTA */
 
 .cta-section {
@@ -146,6 +172,10 @@ ul {
 
 .cta-card {
   background-color: #339af0;
+}
+
+.cta-heading {
+  margin-bottom: 30px;
 }
 
 /* FOOTER */

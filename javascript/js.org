@@ -1092,7 +1092,8 @@ ladder.up().up().down().showStep().down().showStep(); // shows 1 then
 **** What is
 
 - الـConstructor function بتعمل Object جديد, وبتربطه بالـ =this=, فا نقدر نستخدم الـ =this= ما اشارة للـObject نفسه بشكل طبيعي.
-  - وكمان قيمة الـ =this= بترجع, عشان نقدر ننادي علي الـproperties.
+- بعد كدا بتربط الـ =__proto__= بتاع الـobject بالـ =User.prototype=.
+- وكمان قيمة الـ =this= بترجع, عشان نقدر ننادي علي الـproperties.
 
 - اي function ما عدا الـarrow, تقدر تستخدمها كا constructor باستخدام =new= ونفس الخصائص دي هتشتغل, بس الـconvention اننا نخلي اسم الـconstructor function يبقي captial عشان نميزها.
 
@@ -1970,10 +1971,10 @@ names.forEach((name, i) => console.log(`${i + 1} - Hello, ${name}`));
 - الـarray والـstring عندهم =Symbol.iterator= مبني بشكل افتراضي.
 
 #+begin_src js :results output
-console.log(typeof "str"[Symbol.iterator]); // iterable
-console.log(typeof [][Symbol.iterator]);    // iterable
-console.log(typeof 123[Symbol.iterator]);   // iterable
-console.log(typeof {}[Symbol.iterator]);    // iterable
+console.log(typeof "str"[Symbol.iterator]);
+console.log(typeof [][Symbol.iterator]);
+console.log(typeof 123[Symbol.iterator]);
+console.log(typeof {}[Symbol.iterator]);
 #+end_src
 
 #+RESULTS:
@@ -2680,3 +2681,858 @@ boundPrint();
 #+RESULTS:
 : ziad 24
 : { name: 'ziad', age: 24 }
+
+** Arrow Function - high order function
+
+- هنا الـthis اللي داخل الـcallback هتكون بـ =undefined= لان الـcallback هيتعملوا call خارج سياق الـobject.
+
+#+begin_src js :results output
+let group = {
+  title: "Our Group",
+  students: ["John", "Pete", "Alice"],
+
+  showList() {
+    this.students.forEach(function (student) {
+      console.log(this.title + ": " + student);
+    });
+  },
+};
+
+group.showList();
+#+end_src
+
+#+RESULTS:
+: undefined: John
+: undefined: Pete
+: undefined: Alice
+
+- عشان نحل المشكلة دي, هنبعت الـ =this= للـforEach
+
+#+begin_src js :results output
+let group = {
+  title: "Our Group",
+  students: ["John", "Pete", "Alice"],
+
+  showList() {
+    this.students.forEach(function (student) {
+      console.log(this.title + ": " + student);
+    }, this);
+  },
+};
+
+group.showList();
+#+end_src
+
+#+RESULTS:
+: Our Group: John
+: Our Group: Pete
+: Our Group: Alice
+
+- او ممكن بشكل انظف, نستخدم arrow function والـthis كدا كدا هتاخد الـcontext بتاع الـobject بشكل تلقائي.
+
+#+begin_src js :results output
+let group = {
+  title: "Our Group",
+  students: ["John", "Pete", "Alice"],
+
+  showList() {
+    this.students.forEach((student) => console.log(this.title + ": " + student));
+  },
+};
+
+group.showList();
+#+end_src
+
+#+RESULTS:
+: Our Group: John
+: Our Group: Pete
+: Our Group: Alice
+
+** Prototypes
+*** Prototypal Inheritance
+
+- الـ =[[Prototype]]= هو preperty مخفية بتكون موجودة في اي object, بتكون =null= او reference لـobject تاني.
+- لما بنيجي نقرأ property معينة, لو مش موجودة بيروح يدور عليها في الـprototype.
+- فا الـprototype ما هو الا reference لـobject تاني.
+- الـ =__proto__= مش هو الـ =[[Prototype]]= نفسه, هو مجرد getter/setter ليه.
+
+#+begin_src js :results output
+let user = {
+  canRead: true,
+};
+
+let admin = {
+  __proto__: user,
+  canWrite: true,
+};
+
+let superAdmin = {
+  __proto__: admin,
+  canDelete: true,
+};
+
+// superAdmin.__proto__ -> admin.__proto__ -> user.__proto__ -> Object.prototype -> null
+#+end_src
+
+**** for...in
+
+- الـfor..in بتقدر تشوف الـproperties الموروثة من الـprototype.
+
+#+begin_src js :results output
+let user = {
+  canRead: true,
+};
+
+let admin = {
+  __proto__: user,
+  canWrite: true,
+};
+
+let superAdmin = {
+  __proto__: admin,
+  canDelete: true,
+};
+
+for (key in superAdmin) {
+  if (superAdmin.hasOwnProperty(key))
+    console.log(key);
+  else
+    console.log(key, "inherited");
+}
+#+end_src
+
+#+RESULTS:
+: canDelete
+: canWrite inherited
+: canRead inherited
+*** __proto__ vs prototype
+
+- الـ =Rabbit.prototype= دي property موجودة في اي constructor function وهو عبارة عن object اللي فيه كل الـMethods/Properties اللي اي instance هيتعمل من خلال =new= هيورثها
+
+- الـ =__proto__= دي property موجودة في اي object وبتكون عبارة عن reference للـprototype المباشر اللي الـobject ده ورث منه.
+
+#+begin_src js :results output
+let animal = {
+  eats: true,
+};
+
+function Rabbit(name) {
+  this.name = name;
+}
+
+Rabbit.prototype.getName = function () {
+  return this.name;
+};
+
+let whiteRabbit = new Rabbit("white rabbit");
+
+console.log(Rabbit.prototype === whiteRabbit.__proto__); // true
+#+end_src
+** Regex
+
+*** Capturing Groups
+
+- بتحفظ النص اللي اتعمله match في الميموري ونقدر نعيد استخدامه تاني.
+
+#+begin_src js :results output
+let str1 = "1&5=15"
+let str2 = "5&6=56"
+let str3 = "3&2=40" // not concateneted
+
+let regex = /(\d)&(\d)=\1\2/
+
+let match1 = str1.match(regex) // 1&5=15 match
+let match2 = str2.match(regex) // 5&6=56 match
+let match3 = str3.match(regex) // null   not match
+#+end_src
+
+
+#+begin_src js :results output
+let str1 = "1&5=5&1"
+let str2 = "5&6=5&6"
+let str3 = "3&2=2&3"
+
+let regex = /(\d)&(\d)=\2&\1/
+
+let match1 = str1.match(regex) // 1&5=5&1 match
+let match2 = str2.match(regex) // 5&6=5&6 not match
+let match3 = str3.match(regex) // 3&2=2&3 match
+#+end_src
+
+- نقدر نستخدم الـ =|= ونعمل match لحاجة واحدة او اكتر.
+
+#+begin_src js :results output
+let str = "Dog Cat Rabbit Lion"
+
+let regex1 = /(dog|cat|rabbit)/ // null
+let regex2 = /(dog|cat|rabbit)/i // Dog
+let regex3 = /(dog|cat|rabbit)/gi // Dog, Cat, Rabbit
+#+end_src
+
+#+begin_src js :results output
+let str = "Dog Cat Rabbit Lion"
+
+let regex1 = /(dog|cat|rabbit)/ // null
+let regex2 = /(dog|cat|rabbit)/i // Dog
+let regex3 = /(dog|cat|rabbit)/gi // Dog, Cat, Rabbit
+#+end_src
+
+- تطبيق قواعد علي مجوعة حروف مرة واحدة.
+
+#+begin_src js :results output
+let regex = /ab{3}/ // match: abbb
+let regex = /(ab){3}/ // match: ababab
+#+end_src
+
+*** Range
+
+- الـ =^= في الـrange بيبقي معناها Not.
+
+#+begin_src js :results output
+// /[0-9]/ // from 0 to 9
+// /[a-z]/ // from a to z
+// /[A-Z]/ // from A to Z
+// /[a-zA-z]/
+// [^] => NOT
+
+let str = "0123456789";
+let str2 = "1!2@3#4$5%";
+let str3 = "Os1 Os1Os Os2 Os8 Os8Os";
+
+str.match(/[0-9]/)    // 0
+str.match(/[0-9]/g)   // 0,1,2,3,4,5,6,7,8,9
+str.match(/[1-9]/)    // 1
+str.match(/[2-5]/g)   // 2,3,4,5
+str.match(/[^0-9]/g)  // null
+
+str2.match(/[^0-9]/g);    // !,@,#,$,%
+str2.match(/[0-9]/g);    //  1,2,3,4,5
+
+str3.match(/(Os)[5-9]\1/); // Os8Os
+#+end_src
+
+*** Character Classes
+
+#+begin_src js :results output
+/*
+  Regular Expression
+  Character Classes
+  . => matches any character, except newline or other line terminators.
+  \w => matches word characters. [a-z, A-Z, 0-9 And Underscore]
+  \W => matches Non word characters
+  \d => matches digits from 0 to 9.
+  \D => matches non-digit characters.
+  \s => matches whitespace character.
+  \S => matches non whitespace character.
+  \b => matches at the begining or end of a word
+  \B => matches NOT at the begining or end of a word
+,*/
+
+let email = 'O@@@g...com O@g.com O@g.net A@Y.com O-g.com o@s.org 1@1.com';
+
+email.match(/(\w)@\1.com/g));    // 1@1.com
+email.match(/./g);               // whole email
+email.match(/\w@\w.com/g);       // O@g.com, A@Y.com, 1@1.com
+email.match(/\w@\w.(com|net)/g); // O@g.com, O@g.net A@Y.com, 1@1.com
+#+end_src
+
+- الـ =test= بتشوف هل الـregex بيعمل match مع اي حاجة في الـstring ولا لا؟
+
+#+begin_src js :results output
+let names = "Sayed 1Spam 2Spam 3Spam Spam4 Spam5 Osama Ahmed"
+
+let regex = /\d*(\bspam|spam\b)\d*/gi
+
+console.log(names.match(regex));
+console.log(regex.test(names));
+#+end_src
+
+#+RESULTS:
+: [ '1Spam', '2Spam', '3Spam', 'Spam4', 'Spam5' ]
+: true
+
+*** Quantifiers
+
+- *n+*: one or more
+- *n**: zero on more
+- *n?*: zero or one
+
+- *n{x}*: number of
+- *n{x,y}*: range
+- *n{x,}*: at least *x*
+
+- something *$*: ends with something
+- ^ *something*: starts with something
+- *?=*: followed by something
+- *?!*: NOT followed by something
+- *?<=* something: lockbehind something
+
+  - الـ =\b= بتشتغل علي مستوي الكلمة داخل النمط, لكن الـ =$ - ^= بيشتغلوا علي مستوي النمط كله.
+
+
+#+begin_src js :results output
+let emails = "o@nn.sa osama@gmail.com elzero@gmail.net osama@mail.ru";
+let nums = "0110 10 150 05120 0560 350 00";
+let urls = "https://google.com http://www.website.net web.com";
+
+let validEmails = emails.match(/\w+@\w+.(sa|com|net|ru)/ig);
+let validNums = nums.match(/\b0\d*0\b/g);
+let validUrls = urls.match(/(https?:\/\/)?(www.)?\w+.(com|net)/gi);
+
+console.log(validEmails);
+console.log(validNums);
+console.log(validUrls);
+#+end_src
+
+#+RESULTS:
+: [ 'o@nn.sa', 'osama@gmail.com', 'elzero@gmail.net', 'osama@mail.ru' ]
+: [ '0110', '05120', '0560', '00' ]
+: [ 'https://google.com', 'http://www.website.net', 'web.com' ]
+
+
+#+begin_src js :results output
+let serials = "S100S S3000S S50000S S950000S";
+
+let regex1 = serials.match(/\bS\d{3}S\b/g);
+let regex2 = serials.match(/\bS\d{4,5}S\b/g);
+let regex3 = serials.match(/\bS\d{4,}S\b/g);
+
+console.log(regex1);
+console.log(regex2);
+console.log(regex3);
+#+end_src
+
+#+RESULTS:
+: [ 'S100S' ]
+: [ 'S3000S', 'S50000S' ]
+: [ 'S3000S', 'S50000S', 'S950000S' ]
+
+
+#+begin_src js :results output
+let myString = "We Love Programming";
+let names = "1OsamaZ 2AhmedZ 3Mohammed 4MoustafaZ 5GamalZ";
+
+let isNamesEndsWithZ = /z$/i.test(names);
+let isNamesStartsWith10 = /^[10]/.test(names);
+let isNamesStartsWithDigit = /^\d/.test(names);
+
+let validNames = names.match(/(?<=\d)[a-z]{5,}(?=z)/gi);
+
+console.log(isNamesEndsWithZ);
+console.log(isNamesStartsWith10);
+console.log(isNamesStartsWithDigit);
+
+console.log(validNames);
+#+end_src
+
+#+RESULTS:
+: true
+: true
+: true
+: [ 'Osama', 'Ahmed', 'Moustafa', 'Gamal' ]
+: [ '3Mohamme', '4Moustaf' ]
+
+*** replace - replaceAll
+
+#+begin_src js :results output
+let txt = "We Love Programming And @ Because @ Is Amazing";
+
+console.log(txt.replace("@", "JavaScript"));
+console.log(txt.replaceAll("@", "JavaScript"));
+console.log(txt.replaceAll(/@/g, "JavaScript"));
+#+end_src
+
+#+RESULTS:
+: We Love Programming And JavaScript Because @ Is Amazing
+: We Love Programming And JavaScript Because JavaScript Is Amazing
+: We Love Programming And JavaScript Because JavaScript Is Amazing
+
+* OOP
+
+** Class Syntax
+
+- الـclass ما هو الا syntax افضل لكتابة الـconstructor functions.
+
+#+begin_src js :results output
+class User {
+  constructor(id, username, salary) {
+    this.id = id;
+    this.username = username;
+    this.salary = salary;
+  }
+
+  static prop = "this is static prop";
+
+  static staticMethod() {
+    console.log("this is static method");
+  }
+
+  printMsg() {
+    console.log(`Hello ${this.username} your salary is ${this.salary}`);
+  }
+}
+
+
+let userOne = new User("111", "ziadahmed", 0);
+
+userOne.printMsg();
+User.staticMethod();
+console.log(User.prop);
+#+end_src
+
+#+RESULTS:
+: Hello ziadahmed your salary is 0
+: this is static method
+: this is static prop
+
+** Class Inheritance
+
+- لو مكتبتش constructor في الـchild, الـjavascript هتضيف constructor بالطريقة دي.
+
+#+begin_src js
+constructor(...args) {
+  super(...args);
+}
+#+end_src
+
+- مينفعش تستخدم الـ =this= قبل ما تنادي الـ =super= لان الـparent constructor هو اللي هينشأ الـobject ويرجعوا, يعني مفيش this اصلا قبل ما الـsuper يتعمله call.
+- الـextends بيخلي الـprototype بتاع Admin يشير لـUser
+
+#+begin_src js :results output
+class User {
+  constructor(id, username, salary) {
+    this.id = id;
+    this.username = username;
+    this.salary = salary;
+  }
+
+  sayHello() {
+    console.log("Hello", this.username);
+  }
+}
+
+class Admin extends User {
+  constructor(id, username, salary, permissions) {
+    super(id, username, salary);
+    this.permissions = permissions;
+  }
+}
+
+let admin = new Admin("111", "admin_ziad", 0, "Everything");
+
+admin.sayHello();
+console.log(admin);
+#+end_src
+
+*** Method Override
+
+- مش لازم نعمل override كامل للـmethod الموروثة, ممكن بس نضيف عليها ميزات جديدة.
+
+#+begin_src js :results output
+class User {
+  constructor(id, username, salary) {
+    this.id = id;
+    this.username = username;
+    this.salary = salary;
+  }
+
+  getName() {
+    return this.username;
+  }
+}
+
+class Admin extends User {
+  constructor(id, username, salary, permissions) {
+    super(id, username, salary);
+    this.permissions = permissions;
+  }
+
+  getName() {
+    return "Admin: " + super.getName();
+  }
+}
+
+let user = new User("101", "ziad", 0);
+let admin = new Admin("111", "ahmed", 0, "Everything");
+
+console.log(user.getName());
+console.log(admin.getName());
+#+end_src
+
+#+RESULTS:
+: ziad
+: Admin: ahmed
+
+*** Fields vs Method Override
+
+- هنا هيطبع "stopped" في الحالتين, لان في الـchild:
+  - لسا اصلا مفيش this او مفيش object قبل ما الـsuper يتنفذ.
+  - وكمان سطر الـoverride بينفذ بعد ما الـsuper يتنفذ.
+
+#+begin_src js :results output
+class Service {
+  status = "stopped";
+  constructor() {
+    console.log(this.status); // (*)
+  }
+}
+
+class HTTPService extends Service {
+  status = "idle";
+}
+
+new Service();      // stopped
+let http = new HTTPService();  // stopped
+console.log(http.status); // idle
+#+end_src
+
+- لكن في حالة الـmethod هيشتغل تمام, لان الـmethods بتكون جاهزة في الـprototype قبل اصلا ما الـsuper يتنفذ.
+
+#+begin_src js :results output
+class Service {
+  getStatus() {
+    return "stopped"
+  }
+
+  constructor() {
+    console.log(this.getStatus()); // (*)
+  }
+}
+
+class HTTPService extends Service {
+  getStatus() {
+    return "idle"
+  }
+}
+
+new Service();      // stopped
+let http = new HTTPService();  // idle
+#+end_src
+
+#+RESULTS:
+: stopped
+: idle
+
+** Class Factory
+
+- الـ =extends= مش لازم يجي بعدها اسم class, هي ممكن يجي بعدها اي expression عمتا.
+- الـpattern ده بيستخدم في انشاء classes في الـruntime بشكل dynamic.
+
+#+begin_src js
+function f(phrase) {
+  return class {
+    sayHi() { alert(phrase); }
+  };
+}
+
+class User extends f("Hello") {}
+
+new User().sayHi(); // Hello
+#+end_src
+
+#+begin_src js
+// Conditional Inheritance
+
+function getBaseStorage() {
+  if (isProduction) {
+    return CloudStorage;
+  } else {
+    return LocalStorage;
+  }
+}
+
+class UserDataStorage extends getBaseStorage() {}
+#+end_src
+
+#+begin_src js
+// Class Configuration
+
+function ApiService(baseURL) {
+  return class {
+    async fetch(endpoint) {
+      return await fetch(`${baseURL}${endpoint}`);
+    }
+  };
+}
+
+class UserApi extends ApiService("https://api.myapp.com/users") {}
+class PaymentApi extends ApiService("https://api.payments.com/v1") {}
+
+const userApi = new UserApi();
+userApi.fetch("/profile"); //  https://api.myapp.com/users/profile
+#+end_src
+
+** Static Methods/Fields
+
+- الـ =this= في الـstatic methods بيكون بيساوي الـclass نفسه.
+
+#+begin_src js
+class Article {
+  constructor(title, date) {
+    this.title = title;
+    this.date = date;
+  }
+
+  static createTodays() {
+    // remember, this = Article
+    return new this("Today's digest", new Date());
+  }
+}
+
+let article = Article.createTodays();
+
+console.log(( article.title ));
+#+end_src
+
+#+RESULTS:
+: Today's digest
+
+** Extending Built-in Classes
+
+- ممكن نورث من الـBuilt-in classes, ودي افضل طريقة نضيف بيها مميزات اضافية, لان طريقة الـprototype ممكن تسبب مشاكل كتير زي:
+  - ممكن third-party package تكون عاملة method علي الـarray بنفس الاسم وهيحصل name collision
+  - ممكن بعد كدا الـjavascript تضيف method نفس الاسم في الـobject الاصلي في المستقبل
+
+#+begin_src js
+// ✅
+class PowerArray extends Array {
+  isEmpty() {
+    return this.length === 0;
+  }
+}
+
+// ❌
+Array.prototype.isEmpty = function () {
+  return this.length === 0;
+};
+#+end_src
+
+*** [Symbol.species]
+
+- حتي كل الـbuilt-in methods هستخدم الـconstructor بتاع الكلاس الجديد.
+
+#+begin_src js :results output
+class PowerArray extends Array {
+  isEmpty() {
+    return this.length === 0;
+  }
+}
+
+let arr = new PowerArray(1,2,3,4,5);
+let odds = arr.filter((v) => v & 1) // [1, 3, 5]
+
+console.log(odds.constructor == Array); // false
+console.log(odds instanceof PowerArray); // true
+console.log(odds.constructor == PowerArray); // true
+console.log(odds.isEmpty()); // false
+#+end_src
+
+#+RESULTS:
+: true
+: false
+: true
+: false
+
+
+- ده well-known Symbol بيرجع الـconstructor اللي هيتم استخدامه من javascript لانشاء object جديد.
+
+#+begin_src js :results output
+class PowerArray extends Array {
+  isEmpty() {
+    return this.length === 0;
+  }
+
+  static get [Symbol.species]() {
+    return Array;
+  }
+}
+
+let arr = new PowerArray(1,2,3,4,5);
+let odds = arr.filter((v) => v & 1) // [1, 3, 5]
+
+console.log(arr.constructor == PowerArray)
+console.log(odds.constructor == Array); // false
+console.log(odds instanceof PowerArray); // true
+console.log(odds.constructor == PowerArray); // true
+console.log(odds.isEmpty()); // Error: not found
+#+end_src
+
+#+RESULTS:
+: true
+: true
+: false
+: false
+
+** Mixins
+
+- الـMixin هو design pattern بيخلينا نقدر تضيف props من Class او Object تاني من غير ما نورث منه.
+- بيحل مشكلة الـMultiple inheritance.
+
+  - بما ان الـclass هو عبارة عن object فا ممكن ننسخ فيه props من object تاني.
+
+#+begin_src js :results output
+const greetMixin = {
+  sayHi(name) {
+    console.log("Hi", name);
+  },
+  sayHello(name) {
+    console.log("Hello", name);
+  },
+};
+
+class User {
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+  }
+}
+
+Object.assign(User, greetMixin);
+
+User.sayHi("ahmed");
+User.sayHello("ali");
+#+end_src
+
+#+RESULTS:
+: Hi ahmed
+: Hello ali
+
+- وبما ان الـprototype بتاع الـclass هو برضو عبارة عن object فا ممكن برضو ننسخ فيه props من object او class تاني.
+
+#+begin_src js :results output
+const greetMixin = {
+  sayHi(name) {
+    console.log("Hi", name);
+  },
+  sayHello(name) {
+    console.log("Hello", name);
+  },
+};
+
+class User {
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+  }
+}
+
+Object.assign(User.prototype, greetMixin);
+
+let user = new User("ziad", 24);
+
+user.sayHi("ahmed");
+user.sayHello("ali");
+#+end_src
+
+#+RESULTS:
+: Hi ahmed
+: Hello ali
+
+
+* Prototype Ulitimate Explaination
+
+** __proto__
+
+- ده nested object موجود في اي object, وبيشاور علي الـprototype اللي هو ورث منه.
+
+- والـprototype اللي هو ورث منه عبارة عن object وليه =__proto__= بيشاور علي الـprototype اللي هو ورث منه وهكذا. (Prototype chain)
+
+- ولما بنحاول نوصل لاي prop, الـjavascript بتدور في الـchain من اول الـParent لحد الـObject, نفس فكرة الـlexical environemnt بالظبط.
+
+
+
+#+begin_src js :results output
+class Parent {
+//-----Parent.prototype-----
+  x = 5;
+  y = 6;
+//--------------------------
+}
+
+console.log(Parent.prototype.__proto__.__proto__); // Parent -> Object -> null
+#+end_src
+
+#+RESULTS:
+: null
+
+** prototype
+
+ده object موجود في الـconstructor function او الـclass, بيحتوي علي كل الـprops والـmethods اللي هيتم توريثها لاي instance هيتعمل من الـclass ده.
+
+#+begin_src js :results output
+class Parent {
+//-----Parent.prototype-----
+  x = 5;
+  y = 6;
+//--------------------------
+}
+
+let p = new Parent();
+
+console.log(p.prototype) // undefined: objects doesn't have prototype
+console.log(p.__proto__ === Parent.prototype); // true
+#+end_src
+
+#+RESULTS:
+: undefined
+: true
+
+** Class Inheritance
+
+*** Custom Classes
+
+- الوراثة بين الـclasses بتتم علي خطوتين:
+
+  1 - الـChild.prototype بيورث من الـParent.prototype, يعني الـinstance اللي اتعمل من الـChild هيبقي عنده نفس الـprops اللي عند الـinstance اللي اتعمل من الـParent.
+
+#+begin_src js :results output
+class Parent {
+//-----Parent.prototype-----
+  x = 5;
+  y = 6;
+//--------------------------
+}
+
+class Child extends Parent {}
+
+console.log(Child.prototype.__proto__ ===  Parent.prototype) // true
+#+end_src
+
+#+RESULTS:
+: true
+
+
+2 - ولكن كدا الـChild ورث الـinstance props فقط, ما ورثش الـstatic props, لان الـstatic props مش بكون موجودة في الـprototype, بتبقي موجودة في الـClass نفسه كا object في الـmemory.
+
+- فا اللي بيحصل في الخطوة التانية ان الـ =Child.__proto__= هيشاور علي الـParent نفسه كا object في الـmemory عشان يقدر يورث الـstatic props.
+
+  #+begin_src js :results output
+class Parent {
+//-----Parent.prototype-----
+  x = 5;
+  y = 6;
+//--------------------------
+}
+
+class Child extends Parent {}
+
+console.log(Child.__proto__ ===  Parent) // true
+#+end_src
+
+#+RESULTS:
+: true
+
+*** Built-in Classes
+
+في الـBuilt-in classes inheritance, اول خطوة بس اللي بتحصل, يعني الـbuilt-in classes مش بتورث الـstatic methods لبعض.
+
+- هنا هنلاحظ ان الـ =__Array.__proto= بساوي الـFunction.prototype بدل الـ =Array=
+
+#+begin_src js :results output
+console.log(Array.prototype.__proto__ == Object.prototype) // true
+console.log(Array.__proto__ == Function.prototype) // true
+#+end_src
+
+#+RESULTS:
+: true
+: true

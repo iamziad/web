@@ -1,0 +1,17 @@
+* {
+  margin: 0;
+  padding: 0px;
+  box-sizing: border-box;
+}
+
+img {
+  max-width: 800px;
+  width: 100%;
+}
+
+.box {
+  display: inline-block;
+  min-width: 400px;
+  min-height: 400px;
+  background-color: lightblue;
+}

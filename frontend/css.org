@@ -2,7 +2,7 @@
 #+AUTHOR: Ziad Ahmed
 #+DATE: Aug 18 2026
 :PROPERTIES:
-#+STARTUP: overview
+#+STARTUP: overview inlineimages
 :END:
 
 * Text
@@ -209,3 +209,40 @@ h1::first-line {
 
 
 - الـreplaced inline elements زي معظم عناصر الـform او الـimg/iframe/video, والعناصر دي بتكون inline-block بشكل افتراضي.
+
+** Replaced Inline Elements
+
+- الـreplaced elements بينطبق عليها الـfixed width/height بشكل طبيعي, لكن الـmax-width لازم تستخدم معاه =width: 100%= عشان العنصر يفرش وياخد المساحة المتاحة, وفي نفس الوقت ميعديش الـmax-witdthso
+
+#+begin_src css
+img {
+  max-width: 800px;
+  width: 100%;
+}
+#+end_src
+
+* CSS Resets
+
+- معظم الـhtml elements بيكون عندها default styling زي padding و margin.
+- المشكلة ان احيانا مش بيبقا كل الـbrowsers عندها نفس الـdefault styling والـelements مش بتظهر بنفس الشكل فيهم كلهم.
+
+- عشان نحل المشكلة ممكن نعمل reset كامل زي كدا.
+
+#+begin_src css
+ ,* {
+  box-sizing: border-box; /* so we can easily calc width and height */
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  text-decoration: none;    /* removes underline */
+  display: inline-block;    /* so we can add padding and margin properly */
+}
+
+ul, ol {
+  list-style: none;  /* removes list bullets */
+}
+#+end_src
+
+- او ممكن نستخدم *normalize.css* وده بيضيف default styling لكل العناصر ثابت علي كل الـbrowsers.
